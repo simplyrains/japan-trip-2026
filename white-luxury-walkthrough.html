@@ -10,7 +10,7 @@ window.finishLoading=function(){if(window.walkthroughRendered)return;window.walk
 <details class="menu-row" open><summary class="menu-label">Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button></div></details>
 <details class="menu-row" open><summary class="menu-label">Light adjustment</summary><div class="menu-buttons"><button id="light">Evening light</button><button id="rgb-only" aria-pressed="false">RGB only: off</button>
 <details id="sun-settings"><summary>Sunlight &amp; time</summary><label><input id="sun-enabled" type="checkbox" checked> Simulate sunlight</label>
-<label>Time <input id="sun-time" type="time" value="14:00"></label><label>Date <input id="sun-date" type="date" value="2026-12-07"></label>
+<label>Time (24-hour) <select id="sun-hour" aria-label="Hour, 00 to 23"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14" selected>14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><select id="sun-minute" aria-label="Minute, 00 to 59"><option value="00" selected>00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select><input id="sun-time" type="hidden" value="14:00"></label><label>Date <input id="sun-date" type="date" value="2026-12-07"></label>
 <details><summary>Location: Bangkok (editable)</summary><label>Latitude <input id="sun-lat" type="number" value="13.7563" min="-90" max="90" step="0.0001"></label><label>Longitude <input id="sun-lon" type="number" value="100.5018" min="-180" max="180" step="0.0001"></label><label>UTC offset <input id="sun-zone" type="number" value="7" min="-12" max="14" step="0.25"></label></details>
 <p id="sun-status" role="status">Approximate solar position; north is toward the main door.</p></details></div></details>
 </details></nav><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -56,7 +56,41 @@ beginFurniture('Kitchen counter');cabinet(2.11,3.42,1.18,.52,.84);box(2.11,.92,3
 endFurniture();// Retain bathroom sanitary positions and shower area.
 beginFurniture('Bathroom basin');box(.32,.77,4.55,.45,.09,.65,stone);sphere(.3,.85,4.53,.23,.09,.27,white);box(.18,.98,4.53,.03,.28,.03,gold);endFurniture();beginFurniture('Toilet');sphere(.9,.4,5.15,.23,.19,.31,white);box(.9,.59,5.4,.43,.65,.16,white);box(.9,.22,5.16,.28,.4,.35,white);endFurniture();beginFurniture('Shower');box(.73,.025,3.58,1.34,.04,.8,stone);box(.14,1.35,3.53,.04,.6,.04,gold);box(.3,1.91,3.53,.32,.025,.26,gold);endFurniture();cabinet(.21,4.55,.27,.54,.58);cabinet(.84,5.47,.8,.17,.43,'x',1.8);
 // Balcony glazing and outdoor bench, compact enough to keep the route open.
-box(3.96,.75,.05,2.28,1.5,.025,glass,true);box(3.96,1.5,.05,2.3,.035,.04,gold);for(const x of [2.84,3.96,5.08])box(x,.75,.05,.025,1.5,.04,gold);beginFurniture('Balcony bench');box(4.83,.28,.48,.42,.48,.7,white,true);
+box(3.96,.75,.05,2.28,1.5,.025,glass,true);box(3.96,1.5,.05,2.3,.035,.04,gold);for(const x of [2.84,3.96,5.08])box(x,.75,.05,.025,1.5,.04,gold);beginFurniture('LG FV1409H4W washer/dryer');
+currentFurniture.userData.dimensionsCm=[60,47.5,85];
+currentFurniture.userData.productUrl='https://www.powerbuy.co.th/th/product/LG-Front-Load-Washer-and-Dryer-Inverter-9and5-kg-FV1409H4W-ABWPETH-Stand-305105';
+// Washer faces west from the east balcony wall; overall envelope is exactly
+// 60 W x 85 H x 47.5 D cm, including the front door and feet.
+const washerEnamel=mat('#f7f7f4',.24),washerBlack=mat('#111b21',.22),washerMetal=mat('#b8c3c8',.2,.8);
+box(4.8375,.445,.49,.445,.81,.60,washerEnamel,true);
+box(4.838,.832,.49,.44,.036,.596,white);
+for(const x of [4.66,5.01])for(const z of [.235,.745])box(x,.02,z,.04,.04,.04,dark);
+box(4.613,.715,.49,.006,.16,.578,white);
+box(4.608,.722,.69,.008,.085,.155,washerEnamel);
+box(4.602,.689,.69,.01,.007,.105,dark);
+box(4.606,.725,.292,.009,.087,.155,washerBlack);
+function washerDisc(x,y,z,r,depth,material){
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth,48),material);
+ mesh.rotation.z=Math.PI/2;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;currentFurniture.add(mesh);return mesh;
+}
+washerDisc(4.60,.405,.49,.215,.02,washerBlack);
+const washerRim=new THREE.Mesh(new THREE.TorusGeometry(.201,.012,12,64),washerMetal);washerRim.rotation.y=-Math.PI/2;washerRim.position.set(4.598,.405,.49);currentFurniture.add(washerRim);
+washerDisc(4.593,.405,.49,.177,.012,mat('#182c37',.12,.35));
+washerDisc(4.588,.405,.49,.132,.006,mat('#32454c',.3,.65));
+for(let i=0;i<12;i++){const a=i*Math.PI/6;washerDisc(4.587,.405+Math.sin(a)*.105,.49+Math.cos(a)*.105,.0035,.003,dark)}
+box(4.598,.414,.677,.012,.092,.022,washerBlack);
+washerDisc(4.597,.727,.49,.038,.022,washerMetal);
+washerDisc(4.588,.727,.49,.025,.003,white);
+box(4.587,.75,.49,.003,.013,.002,dark);
+box(4.606,.14,.276,.01,.088,.09,washerEnamel);
+box(4.603,.093,.49,.009,.006,.57,mat('#cfd5d4',.6));
+// Fine printed control fascia, rather than a blank appliance block.
+const fasciaCanvas=document.createElement('canvas');fasciaCanvas.width=1024;fasciaCanvas.height=256;const fascia=fasciaCanvas.getContext('2d');
+fascia.clearRect(0,0,1024,256);fascia.fillStyle='#3c4548';fascia.font='bold 43px sans-serif';fascia.fillText('LG',35,52);fascia.font='22px sans-serif';fascia.fillText('AI DD  |  Inverter Direct Drive',270,48);fascia.font='18px sans-serif';fascia.fillText('Wash 9 kg / Dry 5 kg',40,90);
+fascia.fillStyle='#86c3d3';fascia.font='40px monospace';fascia.fillText('1:28',785,176);
+const fasciaTexture=new THREE.CanvasTexture(fasciaCanvas);fasciaTexture.colorSpace=THREE.SRGBColorSpace;
+const fasciaLabel=new THREE.Mesh(new THREE.PlaneGeometry(.55,.1375),new THREE.MeshBasicMaterial({map:fasciaTexture,transparent:true,depthWrite:false}));
+fasciaLabel.rotation.y=-Math.PI/2;fasciaLabel.position.set(4.585,.752,.49);currentFurniture.add(fasciaLabel);
 
 endFurniture();// Enhanced tactile finishes: woven fabric, marble veins, plank joints and tile grout.
 function surfaceTexture(type){
@@ -506,6 +540,8 @@ function updateSunlight(){
 }
 document.getElementById('sun-enabled').onchange=e=>{sunSimulationEnabled=e.target.checked;applyLighting()};
 for(const id of ['sun-time','sun-date','sun-lat','sun-lon','sun-zone'])document.getElementById(id).oninput=()=>{sunSimulationEnabled=true;document.getElementById('sun-enabled').checked=true;applyLighting()};
+function sync24HourTime(){document.getElementById('sun-time').value=document.getElementById('sun-hour').value+':'+document.getElementById('sun-minute').value;document.getElementById('sun-time').oninput()}
+document.getElementById('sun-hour').onchange=sync24HourTime;document.getElementById('sun-minute').onchange=sync24HourTime;
 scene.traverse(o=>{if(o.isMesh&&o.material?.transparent&&o.material.opacity<.6)o.castShadow=false});
 
 let rgbOnly=false,evening=false;
