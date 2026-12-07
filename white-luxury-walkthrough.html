@@ -505,8 +505,8 @@ Reflector.ReflectorShader = {
 return Reflector;
 })();
 let mirrorsEnabled=true;const livingMirrors=[];const mirrorOffMaterial=mat('#f4f2ed',.65);
-function mirrorPanel(x,y,z,width,height,rotation){
- const panel=new WallReflector(new THREE.PlaneGeometry(width,height),{color:0xededed,textureWidth:innerWidth<700?256:512,textureHeight:innerWidth<700?256:512,clipBias:.003,multisample:0});
+function mirrorPanel(x,y,z,width,height,rotation,geometry=null,withFrame=true){
+ const panel=new WallReflector(geometry||new THREE.PlaneGeometry(width,height),{color:0xededed,textureWidth:innerWidth<700?256:512,textureHeight:innerWidth<700?256:512,clipBias:.003,multisample:0});
  panel.position.set(x,y,z);panel.rotation.y=rotation;panel.name='Wall and wardrobe mirror';
  panel.userData.reflectiveMaterial=panel.material;
  const renderReflection=panel.onBeforeRender;
@@ -519,21 +519,23 @@ function mirrorPanel(x,y,z,width,height,rotation){
  (currentFurniture||scene).add(panel);livingMirrors.push(panel);const mirrorFrameStart=(currentFurniture||scene).children.length;
  // Fine brass perimeter around each flush mirror.
  const horizontal=Math.abs(Math.sin(rotation))<.5;
+ if(withFrame){
  box(x,y+height/2,z,horizontal?width:.012,.012,horizontal?.012:width,gold);
  box(x,y-height/2,z,horizontal?width:.012,.012,horizontal?.012:width,gold);
  for(const sign of [-1,1])box(x+(horizontal?sign*width/2:0),y,z+(horizontal?0:sign*width/2),.012,height,.012,gold);
+ }
  panel.userData.frameParts=(currentFurniture||scene).children.slice(mirrorFrameStart);return panel;
 }
 // East wall behind the sofa and along the entrance end.
-mirrorPanel(5.305,1.61,3.255,1.00,1.11,-Math.PI/2);
-mirrorPanel(5.515,1.22,4.63,1.38,2.12,-Math.PI/2);
+
+
 // West TV wall: upper mirrored band above the TV and joinery.
 mirrorPanel(3.075,2.16,2.97,2.08,.23,Math.PI/2);
 // South entrance wall: mirror beside the permanently closed yellow door.
 mirrorPanel(4.70,1.22,5.575,1.42,2.12,Math.PI);
 // North balcony wall: narrow mirror panels beside the clear glass opening.
 mirrorPanel(3.24,1.19,1.088,.34,1.98,0);
-mirrorPanel(5.30,1.19,1.088,.32,1.98,0);
+
 
 // Bedroom mirrors on each wall; glazing and door openings remain clear.
 mirrorPanel(.015,1.59,1.59,2.24,1.1,Math.PI/2);
@@ -552,6 +554,58 @@ document.getElementById('mirrors-toggle').onclick=e=>{
 };
 function syncMenuHeight(){document.documentElement.style.setProperty('--menu-height',document.querySelector('.bar').getBoundingClientRect().height+'px')}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncMenuHeight).observe(document.querySelector('.bar'));
+
+
+// Room-wide right-wall joinery: keep the surveyed column and existing sofa location.
+const livingCabinetSpec={startZ:1.08,endZ:5.59,height:2.40,frontX:4.93,sofaRecess:{startZ:1.97,endZ:3.97,clearHeight:1.22},desk:{width:1.40,depth:.60,top:.75,startZ:4.06,endZ:5.46}};
+const cabinetMirrorPanels=[];
+function tagCabinetMirror(panel){panel.name='living room cabinet mirror';panel.userData.mirrorGroupName='living room cabinet mirror';cabinetMirrorPanels.push(panel);return panel}
+const livingBuiltIn=beginFurniture('Living room built-in storage');
+livingBuiltIn.userData.dimensionsCm=[451,60,240];
+// Fitted scribe pieces meet the balcony return and front wall without removing structure.
+box(5.22,1.20,1.105,.58,2.40,.05,white,true);box(5.22,1.20,5.56,.58,2.40,.06,white,true);
+// Tall storage at the balcony end; mirrored faces meet a concealed toe kick.
+box(5.22,1.215,1.55,.58,2.37,.84,white,true);
+box(5.22,.045,1.55,.54,.09,.80,dark);
+for(const y of [.48,.92,1.36,1.80])box(5.22,y,1.55,.54,.018,.80,white);
+// Over-sofa cupboards follow the immutable 21 cm structural projection behind them.
+for(const [z1,z2,back] of [[1.97,2.74,5.51],[2.74,3.77,5.30],[3.77,3.97,5.51]]){
+ const depth=back-4.93;box((back+4.93)/2,1.81,(z1+z2)/2,depth,1.18,z2-z1,white,true);
+}
+// Thin recess backing fits into the existing gap behind the sofa without moving it.
+box(5.30,.65,2.97,.020,1.14,2.00,white);
+// Cupboards above the work desk and a full-height end gable.
+box(5.22,1.935,4.75,.58,.93,1.56,white,true);
+box(5.22,1.20,5.52,.58,2.40,.020,white,true);
+// Three-drawer pedestal on the entrance side of the workspace.
+box(5.22,.37,5.30,.58,.64,.40,white,true);box(5.22,.045,5.30,.54,.09,.36,dark);
+// Composite front has a real cut-out for the sofa and a separate desk opening.
+function cabinetFaceShape(points){const shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(p[0]-3.33,p[1]-1.20):shape.moveTo(p[0]-3.33,p[1]-1.20));shape.closePath();return shape}
+const cabinetFrontOutline=cabinetFaceShape([[1.10,.06],[1.95,.06],[1.95,1.25],[3.95,1.25],[3.95,1.50],[5.57,1.50],[5.57,2.37],[1.10,2.37]]);
+const cabinetEndFiller=cabinetFaceShape([[5.53,.06],[5.57,.06],[5.57,1.50],[5.53,1.50]]);
+const cabinetDrawerFace=cabinetFaceShape([[5.12,.08],[5.48,.08],[5.48,.65],[5.12,.65]]);
+tagCabinetMirror(mirrorPanel(4.925,1.20,3.33,4.40,2.40,-Math.PI/2,new THREE.ShapeGeometry([cabinetFrontOutline,cabinetDrawerFace,cabinetEndFiller]),false));
+tagCabinetMirror(mirrorPanel(5.285,.65,2.97,1.94,1.10,-Math.PI/2));
+tagCabinetMirror(mirrorPanel(5.505,1.115,4.76,1.40,.65,-Math.PI/2));
+// Fine joints divide the mirrored front into usable cabinet doors.
+box(4.920,1.215,1.55,.008,2.31,.008,gold);
+for(const z of [2.47,2.97,3.47])box(4.920,1.81,z,.008,1.12,.008,gold);
+for(const z of [4.47,4.97])box(4.920,1.935,z,.008,.87,.008,gold);
+for(const y of [.27,.46])box(4.920,y,5.30,.008,.008,.36,gold);
+endFurniture();
+// The desk faces the right wall; 60 cm is its full worktop depth.
+const livingWorkDesk=beginFurniture('Living room work desk');
+livingWorkDesk.userData.dimensionsCm=[140,60,75];
+box(5.21,.7275,4.76,.60,.045,1.40,stone,true);
+box(5.22,.3525,4.075,.56,.705,.025,white,true);
+box(4.96,.3525,5.43,.025,.705,.025,gold);
+box(5.47,.3525,5.43,.025,.705,.025,gold);
+endFurniture();
+const livingDeskChair=beginFurniture('Living room desk chair');
+box(4.48,.47,4.66,.46,.06,.48,cloth,true);
+box(4.255,.73,4.66,.065,.44,.46,cloth);
+for(const x of [4.31,4.65])for(const z of [4.49,4.83])box(x,.22,z,.025,.44,.025,gold);
+endFurniture();
 
 const warmSurfaces=[],lights=[],ceilingLights=[];
 function registerCeilingLight(name,fixture,materials,x,z,y=2.35,linear=false){
@@ -616,7 +670,7 @@ function rgbLight(x,y,z,color,power,range){
 }
 function rgbOutline(points,color){for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];rgbStrip((a[0]+b[0])/2,2.31,(a[1]+b[1])/2,Math.max(.018,Math.abs(a[0]-b[0])),Math.max(.018,Math.abs(a[1]-b[1])),color)}}
 rgbOutline([[.32,.12],[2.84,.12],[2.84,3.0],[.33,3.0],[.33,2.62],[.12,2.62],[.12,.56],[.32,.56]],'#9c58ff');
-rgbOutline([[3.16,1.18],[5.40,1.18],[5.40,2.62],[5.20,2.62],[5.20,3.89],[5.40,3.89],[5.40,5.47],[3.16,5.47]],'#27d8ff');
+rgbOutline([[3.16,1.18],[4.80,1.18],[4.80,5.47],[3.16,5.47]],'#27d8ff');
 perimeter(1.8,3.27,2.86,5.43,'#ff58ba');
 // Concealed strips below media storage, wall cupboards, wardrobes and kitchen base units.
 rgbStrip(3.06,.065,2.85,.29,1.55,'#27d8ff');
@@ -805,8 +859,9 @@ document.getElementById('furniture-show-all').onclick=()=>setAllFurnitureVisible
 document.getElementById('furniture-hide-all').onclick=()=>setAllFurnitureVisible(false);
 
 
-const mirrorNames=['Living · sofa wall','Living · entrance side wall','Living · above TV','Living · front-door wall','Living · balcony left','Living · balcony right','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
-const mirrorEntries=livingMirrors.map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
+const mirrorNames=['Living · above TV','Living · front-door wall','Living · balcony left','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
+const mirrorEntries=livingMirrors.filter(panel=>!panel.userData.mirrorGroupName).map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
+mirrorEntries.push({name:'living room cabinet mirror',panel:cabinetMirrorPanels[0],panels:cabinetMirrorPanels,parts:cabinetMirrorPanels.flatMap(panel=>[panel,...(panel.userData.frameParts||[])]),enabled:true});
 mirrorEntries.push({name:'Bathroom mirror',panel:bathroomMirror,parts:[bathroomMirror,bathroomMirrorFrame],enabled:true});
 function setMirrorVisible(index,visible){
  clearFurnitureHover();const entry=mirrorEntries[index];entry.enabled=visible;for(const part of entry.parts)part.visible=visible;
