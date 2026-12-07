@@ -234,7 +234,7 @@ endFurniture();currentFurniture=furnitureGroups.find(g=>g.name==='Sofa');for(con
 for(const z of [2.05,3.6])for(const x of [4.37,4.94])box(x,.13,z,.035,.22,.035,gold);
 for(const z of [2.54,3.1])box(4.55,.687,z,.56,.003,.008,cushion);
 endFurniture();// Bathroom fittings: mirror panel, shower screen clips, drain and flush plate.
-const bathroomMirror=box(.072,1.46,4.53,.018,.7,.5,mat('#b6d2dd',.08,.88));const bathroomMirrorFinish=bathroomMirror.material;const bathroomMirrorFrame=box(.062,1.46,4.53,.026,.75,.55,gold);
+let bathroomMirror=box(.072,1.46,4.53,.018,.7,.5,mat('#b6d2dd',.08,.88));let bathroomMirrorFinish=bathroomMirror.material;const bathroomMirrorFrame=box(.062,1.46,4.53,.026,.75,.55,gold);
 box(.9,.9,5.303,.18,.1,.018,gold);box(.72,.055,3.6,.12,.008,.12,dark);
 for(const x of [.12,1.33])for(const y of [.4,1.8])box(x,y,4.04,.04,.06,.045,gold);
 
@@ -473,6 +473,7 @@ Reflector.ReflectorShader = {
 	fragmentShader: /* glsl */`
 		uniform vec3 color;
 		uniform sampler2D tDiffuse;
+        uniform float mirrorOpacity;
 		varying vec4 vUv;
 
 		#include <logdepthbuf_pars_fragment>
@@ -494,7 +495,7 @@ Reflector.ReflectorShader = {
 			#include <logdepthbuf_fragment>
 
 			vec4 base = texture2DProj( tDiffuse, vUv );
-			gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );
+			gl_FragColor = vec4( blendOverlay( base.rgb, color ), mirrorOpacity );
 
 			#include <tonemapping_fragment>
 			#include <colorspace_fragment>
@@ -506,9 +507,12 @@ return Reflector;
 })();
 let mirrorsEnabled=true;const livingMirrors=[];const mirrorOffMaterial=mat('#f4f2ed',.65);
 function mirrorPanel(x,y,z,width,height,rotation,geometry=null,withFrame=true){
- const panel=new WallReflector(geometry||new THREE.PlaneGeometry(width,height),{color:0xededed,textureWidth:innerWidth<700?256:512,textureHeight:innerWidth<700?256:512,clipBias:.003,multisample:0});
+ const panel=new WallReflector(geometry||new THREE.PlaneGeometry(width,height),{color:0xededed,textureWidth:1024,textureHeight:1024,clipBias:.003,multisample:0});
  panel.position.set(x,y,z);panel.rotation.y=rotation;panel.name='Wall and wardrobe mirror';
- panel.userData.reflectiveMaterial=panel.material;
+ panel.material.uniforms.mirrorOpacity={value:.10};
+ panel.material.transparent=true;panel.material.opacity=.10;panel.material.depthWrite=false;
+ const reflectionTexture=panel.getRenderTarget().texture;reflectionTexture.minFilter=THREE.NearestFilter;reflectionTexture.magFilter=THREE.NearestFilter;reflectionTexture.generateMipmaps=false;
+ panel.userData.reflectiveMaterial=panel.material;panel.userData.transparency=.90;
  const renderReflection=panel.onBeforeRender;
  panel.onBeforeRender=function(...args){
   if(!mirrorsEnabled)return;
@@ -517,6 +521,10 @@ function mirrorPanel(x,y,z,width,height,rotation,geometry=null,withFrame=true){
   try{renderReflection.apply(this,args)}finally{livingMirrors.forEach((m,i)=>m.visible=states[i])}
  };
  (currentFurniture||scene).add(panel);livingMirrors.push(panel);const mirrorFrameStart=(currentFurniture||scene).children.length;
+ const blackBacking=new THREE.Mesh(panel.geometry,new THREE.MeshBasicMaterial({color:'#000000',toneMapped:false}));
+ blackBacking.position.copy(panel.position);blackBacking.rotation.copy(panel.rotation);
+ const behind=new THREE.Vector3(0,0,1).applyEuler(panel.rotation).multiplyScalar(-.001);blackBacking.position.add(behind);
+ blackBacking.name='Opaque black mirror backing';blackBacking.userData.mirrorBacking=true;blackBacking.raycast=()=>{};(currentFurniture||scene).add(blackBacking);panel.userData.blackBacking=blackBacking;
  // Fine brass perimeter around each flush mirror.
  const horizontal=Math.abs(Math.sin(rotation))<.5;
  if(withFrame){
@@ -607,6 +615,10 @@ box(4.255,.73,4.66,.065,.44,.46,cloth);
 for(const x of [4.31,4.65])for(const z of [4.49,4.83])box(x,.22,z,.025,.44,.025,gold);
 endFurniture();
 
+// Use the same sharp, black-backed finish for the bathroom mirror.
+bathroomMirror.removeFromParent();
+bathroomMirror=mirrorPanel(.083,1.46,4.53,.50,.70,Math.PI/2,null,false);
+bathroomMirror.userData.bathroomMirror=true;bathroomMirror.name='Bathroom mirror';bathroomMirrorFinish=bathroomMirror.material;
 const warmSurfaces=[],lights=[],ceilingLights=[];
 function registerCeilingLight(name,fixture,materials,x,z,y=2.35,linear=false){
  const index=ceilingLights.length;
@@ -860,9 +872,9 @@ document.getElementById('furniture-hide-all').onclick=()=>setAllFurnitureVisible
 
 
 const mirrorNames=['Living · above TV','Living · front-door wall','Living · balcony left','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
-const mirrorEntries=livingMirrors.filter(panel=>!panel.userData.mirrorGroupName).map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
+const mirrorEntries=livingMirrors.filter(panel=>!panel.userData.mirrorGroupName&&!panel.userData.bathroomMirror).map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
 mirrorEntries.push({name:'living room cabinet mirror',panel:cabinetMirrorPanels[0],panels:cabinetMirrorPanels,parts:cabinetMirrorPanels.flatMap(panel=>[panel,...(panel.userData.frameParts||[])]),enabled:true});
-mirrorEntries.push({name:'Bathroom mirror',panel:bathroomMirror,parts:[bathroomMirror,bathroomMirrorFrame],enabled:true});
+mirrorEntries.push({name:'Bathroom mirror',panel:bathroomMirror,parts:[bathroomMirror,bathroomMirrorFrame,...(bathroomMirror.userData.frameParts||[])],enabled:true});
 function setMirrorVisible(index,visible){
  clearFurnitureHover();const entry=mirrorEntries[index];entry.enabled=visible;for(const part of entry.parts)part.visible=visible;
  const input=document.getElementById('mirror-visible-'+index);if(input)input.checked=visible;
