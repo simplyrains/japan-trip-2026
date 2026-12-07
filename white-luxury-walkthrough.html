@@ -13,7 +13,7 @@
 #map-panel{bottom:160px!important;right:8px}#map-panel #map{width:105px;height:117px}
 #control-dock .menu-buttons{margin-left:0}#control-dock .menu-buttons button{max-width:100%}
 #control-dock #sun-settings{padding:6px}.time-range-labels{font-size:10px}}
-#survey-panel{padding:7px;font-size:12px}#survey-panel summary{font-weight:600;cursor:pointer}#survey-panel table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}#survey-panel th,#survey-panel td{padding:5px;text-align:left;border-bottom:1px solid #d9e1df}#survey-panel td:last-child{white-space:nowrap}#survey-panel p{font-size:11px;line-height:1.5} </style></head><body><span id="furniture-edge-width" class="furniture-edge-label" data-dimension="width" hidden></span><span id="furniture-edge-depth" class="furniture-edge-label" data-dimension="depth" hidden></span><span id="furniture-edge-height" class="furniture-edge-label" data-dimension="height" hidden></span><details id="compass" open aria-label="Compass; window faces 150 degrees and main door faces 330 degrees"><summary>Compass</summary><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#a8bdbb"/><g id="compass-dial" style="transform-origin:50px 50px"><text x="50" y="17" text-anchor="middle" fill="#b87338" font-size="17" font-weight="bold">N</text><text x="86" y="55" text-anchor="middle" font-size="12">E</text><text x="50" y="94" text-anchor="middle" font-size="12">S</text><text x="14" y="55" text-anchor="middle" font-size="12">W</text><path d="M50 25 L43 49 L50 44 L57 49 Z" fill="#b87338"/></g><circle cx="50" cy="50" r="3" fill="#345b60"/></svg><div id="compass-heading">Window: 150°</div></details><div id="furniture-info" hidden role="status" aria-live="polite"></div><svg id="measurement-overlay" aria-hidden="true"><g id="measure-drawing" style="display:none"><line id="measure-line"/><circle id="measure-a" r="6"/><circle id="measure-b" r="6"/></g></svg><div id="measurement-label" hidden></div><div id="loading" role="status" aria-live="polite" aria-busy="true"><div class="loading-card"><div class="loading-spinner" aria-hidden="true"></div><h2>White Residence</h2><p id="loading-message">Preparing your 3D walkthrough…</p><p id="loading-detail">Building the rooms, materials and lighting</p><button id="loading-retry" hidden onclick="location.reload()">Try again</button></div></div><script>
+#survey-panel{padding:7px;font-size:12px}#survey-panel summary{font-weight:600;cursor:pointer}#survey-panel table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}#survey-panel th,#survey-panel td{padding:5px;text-align:left;border-bottom:1px solid #d9e1df}#survey-panel td:last-child{white-space:nowrap}#survey-panel p{font-size:11px;line-height:1.5} #mirror-finish-controls{width:100%;padding:8px 10px;border:1px solid #d4dfdc;border-radius:9px;font-size:12px}#mirror-finish-controls label{display:flex;justify-content:space-between;gap:8px;margin:4px 0}#mirror-transparency{width:100%;accent-color:#386971;margin:7px 0}#mirror-finish-controls p{font-size:10px;color:#526a6d;line-height:1.4}.mirror-color-row{display:flex;align-items:center;gap:10px;margin-top:7px}#mirror-backing-color{height:32px;width:58px;padding:2px;border:1px solid #9db4b3;border-radius:5px;background:white}#mirror-backing-hex{font:12px ui-monospace,monospace} </style></head><body><span id="furniture-edge-width" class="furniture-edge-label" data-dimension="width" hidden></span><span id="furniture-edge-depth" class="furniture-edge-label" data-dimension="depth" hidden></span><span id="furniture-edge-height" class="furniture-edge-label" data-dimension="height" hidden></span><details id="compass" open aria-label="Compass; window faces 150 degrees and main door faces 330 degrees"><summary>Compass</summary><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#a8bdbb"/><g id="compass-dial" style="transform-origin:50px 50px"><text x="50" y="17" text-anchor="middle" fill="#b87338" font-size="17" font-weight="bold">N</text><text x="86" y="55" text-anchor="middle" font-size="12">E</text><text x="50" y="94" text-anchor="middle" font-size="12">S</text><text x="14" y="55" text-anchor="middle" font-size="12">W</text><path d="M50 25 L43 49 L50 44 L57 49 Z" fill="#b87338"/></g><circle cx="50" cy="50" r="3" fill="#345b60"/></svg><div id="compass-heading">Window: 150°</div></details><div id="furniture-info" hidden role="status" aria-live="polite"></div><svg id="measurement-overlay" aria-hidden="true"><g id="measure-drawing" style="display:none"><line id="measure-line"/><circle id="measure-a" r="6"/><circle id="measure-b" r="6"/></g></svg><div id="measurement-label" hidden></div><div id="loading" role="status" aria-live="polite" aria-busy="true"><div class="loading-card"><div class="loading-spinner" aria-hidden="true"></div><h2>White Residence</h2><p id="loading-message">Preparing your 3D walkthrough…</p><p id="loading-detail">Building the rooms, materials and lighting</p><button id="loading-retry" hidden onclick="location.reload()">Try again</button></div></div><script>
 window.walkthroughRendered=false;
 window.showLoadingError=function(){if(window.walkthroughRendered)return;const panel=document.getElementById('loading');panel.classList.add('failed');panel.setAttribute('aria-busy','false');document.getElementById('loading-message').textContent='Unable to start the 3D walkthrough';document.getElementById('loading-detail').textContent='Try reloading, or open this page in a browser with WebGL enabled.';document.getElementById('loading-retry').hidden=false;};
 window.addEventListener('error',window.showLoadingError);
@@ -22,7 +22,7 @@ window.finishLoading=function(){if(window.walkthroughRendered)return;window.walk
 <details class="menu-row" open><summary class="menu-label">Room</summary><div class="menu-buttons"><button id="living">Living</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div></details>
 <details class="menu-row" open><summary class="menu-label">Special position</summary><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div></details>
 <details class="menu-row" open><summary class="menu-label">Open/close door</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button></div></details>
-<details class="menu-row" open><summary class="menu-label">Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button></div></details>
+<details class="menu-row" open><summary class="menu-label">Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">90%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="90"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#000000"><output id="mirror-backing-hex">#000000</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div></details>
 <details class="menu-row" open><summary class="menu-label">Light adjustment</summary><div class="menu-buttons">
 <details id="sun-settings"><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">22:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="1320" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
 <input id="sun-time" type="hidden" value="22:00"><label>Date <input id="sun-date" type="date" value="2026-12-07"></label>
@@ -505,23 +505,23 @@ Reflector.ReflectorShader = {
 
 return Reflector;
 })();
-let mirrorsEnabled=true;const livingMirrors=[];const mirrorOffMaterial=mat('#f4f2ed',.65);
+let mirrorsEnabled=true,mirrorTransparency=.90,mirrorBackingColor='#000000';const livingMirrors=[];const mirrorOffMaterial=mat('#f4f2ed',.65);
 function mirrorPanel(x,y,z,width,height,rotation,geometry=null,withFrame=true){
  const panel=new WallReflector(geometry||new THREE.PlaneGeometry(width,height),{color:0xededed,textureWidth:1024,textureHeight:1024,clipBias:.003,multisample:0});
  panel.position.set(x,y,z);panel.rotation.y=rotation;panel.name='Wall and wardrobe mirror';
- panel.material.uniforms.mirrorOpacity={value:.10};
- panel.material.transparent=true;panel.material.opacity=.10;panel.material.depthWrite=false;
+ panel.material.uniforms.mirrorOpacity={value:1-mirrorTransparency};
+ panel.material.transparent=true;panel.material.opacity=1-mirrorTransparency;panel.material.depthWrite=false;
  const reflectionTexture=panel.getRenderTarget().texture;reflectionTexture.minFilter=THREE.NearestFilter;reflectionTexture.magFilter=THREE.NearestFilter;reflectionTexture.generateMipmaps=false;
- panel.userData.reflectiveMaterial=panel.material;panel.userData.transparency=.90;
+ panel.userData.reflectiveMaterial=panel.material;panel.userData.transparency=mirrorTransparency;
  const renderReflection=panel.onBeforeRender;
  panel.onBeforeRender=function(...args){
-  if(!mirrorsEnabled)return;
+  if(!mirrorsEnabled||panel.userData.transparency>=1)return;
   const states=livingMirrors.map(m=>m.visible);
   livingMirrors.forEach(m=>m.visible=false);
   try{renderReflection.apply(this,args)}finally{livingMirrors.forEach((m,i)=>m.visible=states[i])}
  };
  (currentFurniture||scene).add(panel);livingMirrors.push(panel);const mirrorFrameStart=(currentFurniture||scene).children.length;
- const blackBacking=new THREE.Mesh(panel.geometry,new THREE.MeshBasicMaterial({color:'#000000',toneMapped:false}));
+ const blackBacking=new THREE.Mesh(panel.geometry,new THREE.MeshBasicMaterial({color:mirrorBackingColor,toneMapped:false}));
  blackBacking.position.copy(panel.position);blackBacking.rotation.copy(panel.rotation);
  const behind=new THREE.Vector3(0,0,1).applyEuler(panel.rotation).multiplyScalar(-.001);blackBacking.position.add(behind);
  blackBacking.name='Opaque black mirror backing';blackBacking.userData.mirrorBacking=true;blackBacking.raycast=()=>{};(currentFurniture||scene).add(blackBacking);panel.userData.blackBacking=blackBacking;
@@ -841,6 +841,17 @@ const removedAssemblies=furnitureGroups.filter(group=>removedFurnitureNames.has(
 for(const group of removedAssemblies){group.visible=false;group.removeFromParent();furnitureGroups.splice(furnitureGroups.indexOf(group),1)}
 for(let i=blockers.length-1;i>=0;i--)if(removedAssemblies.includes(blockers[i].owner))blockers.splice(i,1);
 // Resize only the fridge assembly; its door, trim and handle remain one group.
+
+function isGoldVerticalTrim(mesh){const p=mesh.geometry?.parameters;return mesh.isMesh&&mesh.material===gold&&p&&p.height>.15&&p.height>4*Math.max(p.width||0,p.depth||0)}
+for(const name of ['TV','TV cabinet']){
+ const group=furnitureGroups.find(g=>g.name===name),remove=[];group?.traverse(mesh=>{if(isGoldVerticalTrim(mesh))remove.push(mesh)});
+ for(const mesh of remove)mesh.removeFromParent();
+}
+scene.updateMatrixWorld(true);
+scene.traverse(mesh=>{
+ if(!isGoldVerticalTrim(mesh))return;const position=mesh.getWorldPosition(new THREE.Vector3());
+ if(position.x>=2.94&&position.x<=3.09&&position.z>=1.0&&position.z<=5.60)mesh.material=white;
+});
 const fridgeAssembly=furnitureGroups.find(g=>g.name==='Fridge');
 for(const strip of rgbStrips){if(strip.parent!==scene||strip.position.y>2.25)continue;for(const group of furnitureGroups){const bounds=new THREE.Box3().setFromObject(group).expandByScalar(.08);if(bounds.containsPoint(strip.position)){group.attach(strip);break}}}
 // Center the TV, its cabinet and the complete sofa assembly on the solid TV wall.
@@ -871,6 +882,20 @@ document.getElementById('furniture-show-all').onclick=()=>setAllFurnitureVisible
 document.getElementById('furniture-hide-all').onclick=()=>setAllFurnitureVisible(false);
 
 
+
+function updateMirrorFinish(transparencyPercent,color){
+ const percent=Math.max(0,Math.min(100,Number.isFinite(Number(transparencyPercent))?Number(transparencyPercent):90));
+ mirrorTransparency=percent/100;mirrorBackingColor=/^#[0-9a-f]{6}$/i.test(color)?color.toLowerCase():'#000000';
+ for(const panel of livingMirrors){
+  const material=panel.userData.reflectiveMaterial;material.opacity=1-mirrorTransparency;material.uniforms.mirrorOpacity.value=1-mirrorTransparency;
+  panel.userData.transparency=mirrorTransparency;panel.userData.blackBacking.material.color.set(mirrorBackingColor);
+ }
+ document.getElementById('mirror-transparency').value=percent;document.getElementById('mirror-transparency-value').textContent=percent+'%';
+ document.getElementById('mirror-backing-color').value=mirrorBackingColor;document.getElementById('mirror-backing-hex').textContent=mirrorBackingColor.toUpperCase();
+}
+document.getElementById('mirror-transparency').oninput=e=>updateMirrorFinish(e.target.value,mirrorBackingColor);
+document.getElementById('mirror-backing-color').oninput=e=>updateMirrorFinish(mirrorTransparency*100,e.target.value);
+updateMirrorFinish(90,'#000000');
 const mirrorNames=['Living · above TV','Living · front-door wall','Living · balcony left','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
 const mirrorEntries=livingMirrors.filter(panel=>!panel.userData.mirrorGroupName&&!panel.userData.bathroomMirror).map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
 mirrorEntries.push({name:'living room cabinet mirror',panel:cabinetMirrorPanels[0],panels:cabinetMirrorPanels,parts:cabinetMirrorPanels.flatMap(panel=>[panel,...(panel.userData.frameParts||[])]),enabled:true});
