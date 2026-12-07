@@ -589,7 +589,7 @@ function restAt(x,y,z,a,tilt){
  resting=true;top=false;roof.visible=true;camera.position.set(x,y,z);syncHeight();yaw=a;pitch=tilt;
  document.getElementById('stand').hidden=false;
 }
-document.getElementById('sit').onclick=()=>restAt(4.65,1.03,2.83,Math.PI/2,-.03);
+document.getElementById('sit').onclick=()=>restAt(4.65,1.03,2.99,Math.PI/2,-.03);
 document.getElementById('sleep-left').onclick=()=>restAt(.55,.70,.6,-Math.PI/2,.82);
 document.getElementById('sleep-right').onclick=()=>restAt(.55,.70,1.44,-Math.PI/2,.82);
 document.getElementById('stand').onclick=()=>{const inBedroom=camera.position.x<2.81;moveTo(...(inBedroom?spots.bedroom:spots.living))};
@@ -652,6 +652,17 @@ for(let i=blockers.length-1;i>=0;i--)if(removedAssemblies.includes(blockers[i].o
 // Resize only the fridge assembly; its door, trim and handle remain one group.
 const fridgeAssembly=furnitureGroups.find(g=>g.name==='Fridge');
 for(const strip of rgbStrips){if(strip.parent!==scene||strip.position.y>2.25)continue;for(const group of furnitureGroups){const bounds=new THREE.Box3().setFromObject(group).expandByScalar(.08);if(bounds.containsPoint(strip.position)){group.attach(strip);break}}}
+// Center the TV, its cabinet and the complete sofa assembly on the solid TV wall.
+// This partition is centred at Z = 2.99 m (length 2.30 m).
+const tvWallCentreZ=2.99;
+for(const name of ['TV','TV cabinet','Sofa']){
+ const group=furnitureGroups.find(item=>item.name===name);if(!group)continue;
+ scene.updateMatrixWorld(true);const centre=new THREE.Box3().setFromObject(group).getCenter(new THREE.Vector3()),deltaZ=tvWallCentreZ-centre.z;
+ group.position.z+=deltaZ;
+ for(const blocker of blockers)if(blocker.owner===group)blocker.z+=deltaZ;
+ if(name==='TV cabinet'){const glow=rgbLights[6];if(glow)glow.position.z+=deltaZ;}
+}
+scene.updateMatrixWorld(true);
 if(fridgeAssembly){scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(fridgeAssembly),height=bounds.max.y-bounds.min.y;fridgeAssembly.scale.y=1.4/height;fridgeAssembly.position.y=-bounds.min.y*fridgeAssembly.scale.y;}
 function setFurnitureVisible(group,visible){
  clearFurnitureHover();group.visible=visible;
