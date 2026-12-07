@@ -278,6 +278,8 @@ class Reflector extends Mesh {
 
 		this.type = 'Reflector';
 		this.camera = new PerspectiveCamera();
+		// Viewer body is visible to reflection cameras only.
+		this.camera.layers.enable(1);
 
 		const scope = this;
 
@@ -1241,6 +1243,58 @@ function drawMap(){
  const x=px(camera.position.x),z=pz(camera.position.z);ctx.fillStyle='#ba8d42';ctx.beginPath();ctx.arc(x,z,5,0,7);ctx.fill();ctx.strokeStyle='#ba8d42';ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x-Math.sin(yaw)*15,z-Math.cos(yaw)*15);ctx.stroke();
 }
 
-let last=performance.now();function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;if(!top){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(resting&&(f||s)){moveTo(...(camera.position.x<3.01?spots.bedroom:spots.living));}const norm=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.25/norm,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.25/norm;if(allowed(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(allowed(camera.position.x,camera.position.z+dz))camera.position.z+=dz;camera.rotation.set(pitch,yaw,0)}syncRgbVisibility();drawMap();updateCompass();if(furnitureMode)updateFurnitureHover();if(toggleMode)updateToggleHover();renderer.render(scene,camera);updateMeasurement();updateFurnitureEdgeLabels();if(!window.walkthroughRendered&&(!nightView.visible||nightPhotoReady))requestAnimationFrame(window.finishLoading)}requestAnimationFrame(animate);onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.modelReady=true;
+// A reflection-only viewer: excluded from the first-person camera and picking rays.
+const viewerSilhouette=new THREE.Group();viewerSilhouette.name='Viewer silhouette';viewerSilhouette.layers.set(1);scene.add(viewerSilhouette);
+const silhouetteMaterial=new THREE.MeshStandardMaterial({color:'#273139',roughness:.86,metalness:0});
+const silhouetteParts={};
+function silhouetteMesh(name,geometry){const mesh=new THREE.Mesh(geometry,silhouetteMaterial);mesh.name='Viewer '+name;mesh.layers.set(1);mesh.raycast=()=>{};mesh.castShadow=false;mesh.receiveShadow=true;viewerSilhouette.add(mesh);silhouetteParts[name]=mesh;return mesh}
+silhouetteMesh('head',new THREE.SphereGeometry(1,20,16));
+silhouetteMesh('torso',new THREE.SphereGeometry(1,20,16));
+silhouetteMesh('hips',new THREE.SphereGeometry(1,16,12));
+for(const name of ['neck','left upper arm','right upper arm','left forearm','right forearm','left thigh','right thigh','left shin','right shin'])silhouetteMesh(name,new THREE.CylinderGeometry(1,1,1,12));
+for(const name of ['left hand','right hand','left foot','right foot'])silhouetteMesh(name,new THREE.SphereGeometry(1,12,10));
+const silhouetteUp=new THREE.Vector3(0,1,0);
+function silhouetteEllipsoid(name,point,scale){const mesh=silhouetteParts[name];mesh.position.set(...point);mesh.scale.set(...scale);mesh.quaternion.identity()}
+function silhouetteBone(name,a,b,radius){const mesh=silhouetteParts[name],start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),direction=end.clone().sub(start);mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.scale.set(radius,direction.length(),radius);mesh.quaternion.setFromUnitVectors(silhouetteUp,direction.normalize())}
+function updateViewerSilhouette(){
+ viewerSilhouette.visible=!top;if(top)return;
+ const lying=resting&&camera.position.x<3.01,seated=resting&&!lying;
+ viewerSilhouette.position.set(camera.position.x,0,camera.position.z);viewerSilhouette.rotation.set(0,yaw,0);viewerSilhouette.scale.setScalar(resting?1:camera.position.y/1.58);
+ if(lying){
+  viewerSilhouette.position.y=camera.position.y-.03;
+  silhouetteEllipsoid('head',[0,.03,0],[.105,.125,.13]);
+  silhouetteEllipsoid('torso',[0,-.09,-.49],[.225,.13,.30]);
+  silhouetteEllipsoid('hips',[0,-.10,-.83],[.19,.12,.15]);
+  silhouetteBone('neck',[0,-.02,-.12],[0,-.06,-.23],.065);
+  for(const [side,sign]of [['left',-1],['right',1]]){
+   silhouetteBone(side+' upper arm',[sign*.24,-.10,-.27],[sign*.29,-.12,-.55],.055);
+   silhouetteBone(side+' forearm',[sign*.29,-.12,-.55],[sign*.27,-.12,-.81],.045);
+   silhouetteEllipsoid(side+' hand',[sign*.27,-.12,-.86],[.047,.04,.08]);
+   silhouetteBone(side+' thigh',[sign*.10,-.10,-.89],[sign*.12,-.11,-1.28],.08);
+   silhouetteBone(side+' shin',[sign*.12,-.11,-1.28],[sign*.12,-.11,-1.64],.055);
+   silhouetteEllipsoid(side+' foot',[sign*.12,-.04,-1.68],[.06,.12,.07]);
+  }
+ }else{
+  const shift=seated?camera.position.y-1.03:0;viewerSilhouette.position.y=shift;
+  const hip=seated?.52:.92,head=seated?1.06:1.61,shoulder=seated?.91:1.46;
+  silhouetteEllipsoid('head',[0,head,.015],[.105,.14,.105]);
+  silhouetteEllipsoid('torso',[0,(hip+shoulder)/2,.035],[.225,(shoulder-hip)/2+.07,.125]);
+  silhouetteEllipsoid('hips',[0,hip,.035],[.19,.14,.13]);
+  silhouetteBone('neck',[0,shoulder,0],[0,head-.10,0],.065);
+  for(const [side,sign]of [['left',-1],['right',1]]){
+   const elbow=[sign*.27,shoulder-.29,seated?-.04:.035],hand=[sign*.26,shoulder-.55,seated?-.22:.015];
+   silhouetteBone(side+' upper arm',[sign*.23,shoulder,0],elbow,.055);
+   silhouetteBone(side+' forearm',elbow,hand,.045);
+   silhouetteEllipsoid(side+' hand',[hand[0],hand[1]-.055,hand[2]],[.047,.085,.04]);
+   const knee=[sign*.105,seated?.48:.49,seated?-.40:0],ankle=[sign*.105,.09,seated?-.40:.02];
+   silhouetteBone(side+' thigh',[sign*.10,hip,0],knee,.085);
+   silhouetteBone(side+' shin',knee,ankle,.055);
+   silhouetteEllipsoid(side+' foot',[ankle[0],.06,ankle[2]-.07],[.065,.06,.13]);
+  }
+ }
+ viewerSilhouette.updateMatrixWorld(true);
+}
+updateViewerSilhouette();
+let last=performance.now();function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;if(!top){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(resting&&(f||s)){moveTo(...(camera.position.x<3.01?spots.bedroom:spots.living));}const norm=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.25/norm,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.25/norm;if(allowed(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(allowed(camera.position.x,camera.position.z+dz))camera.position.z+=dz;camera.rotation.set(pitch,yaw,0)}syncRgbVisibility();drawMap();updateCompass();if(furnitureMode)updateFurnitureHover();if(toggleMode)updateToggleHover();updateViewerSilhouette();renderer.render(scene,camera);updateMeasurement();updateFurnitureEdgeLabels();if(!window.walkthroughRendered&&(!nightView.visible||nightPhotoReady))requestAnimationFrame(window.finishLoading)}requestAnimationFrame(animate);onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.modelReady=true;
 }catch(error){console.error(error);window.showLoadingError();}},80);
 </script></body></html>
