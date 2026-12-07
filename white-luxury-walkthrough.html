@@ -580,19 +580,20 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncMenuHeight).observ
 
 
 // Room-wide right-wall joinery: keep the surveyed column and existing sofa location.
-const livingCabinetSpec={startZ:1.08,endZ:5.59,height:2.40,frontX:4.93,sofaRecess:{startZ:1.97,endZ:3.97,clearHeight:1.22},desk:{width:1.00,depth:.60,top:.75,startZ:4.06,endZ:5.06},entryReturn:{startX:3.93,endX:4.93,frontZ:5.24,depth:.33}};
+const livingCabinetSpec={startZ:1.08,endZ:5.59,height:2.40,frontX:4.93,sofaRecess:{startZ:1.97,endZ:3.97,clearHeight:1.22},desk:{width:1.00,depth:.60,top:.75,startZ:4.06,endZ:5.06}};
 const cabinetMirrorPanels=[];
 function tagCabinetMirror(panel){panel.name='living room cabinet mirror';panel.userData.mirrorGroupName='living room cabinet mirror';cabinetMirrorPanels.push(panel);return panel}
 const livingBuiltIn=beginFurniture('Living room built-in storage');
-livingBuiltIn.userData.isLShaped=true;
+livingBuiltIn.userData.isLShaped=false;
+livingBuiltIn.userData.layout='Straight rectangular cabinet modules';
 // Fitted scribe pieces meet the balcony return and front wall without removing structure.
 box(5.22,1.20,1.105,.58,2.40,.05,white,true);
 // Tall storage at the balcony end; mirrored faces meet a concealed toe kick.
 builtInCabinetBox(5.22,1.215,1.55,.58,2.37,.84,'-x');
 box(5.22,.045,1.55,.54,.09,.80,dark);
 for(const y of [.48,.92,1.36,1.80])box(5.22,y,1.55,.54,.018,.80,white);
-// Over-sofa cupboards follow the immutable 21 cm structural projection behind them.
-for(const [z1,z2,back] of [[1.97,2.74,5.51],[2.74,3.77,5.30],[3.77,3.97,5.51]]){
+// Rectangular over-sofa cupboards use one consistent depth, clear of the structural column.
+for(const [z1,z2,back] of [[1.97,2.74,5.30],[2.74,3.77,5.30],[3.77,3.97,5.30]]){
  const depth=back-4.93;builtInCabinetBox((back+4.93)/2,1.81,(z1+z2)/2,depth,1.18,z2-z1,'-x');
 }
 // Thin recess backing fits into the existing gap behind the sofa without moving it.
@@ -602,25 +603,23 @@ builtInCabinetBox(5.22,1.935,4.535,.58,.93,1.13,'-x');
 // Reclaim the former desk end as a full-height storage tower.
 builtInCabinetBox(5.22,1.215,5.345,.58,2.37,.49,'-x');
 box(5.22,.045,5.345,.54,.09,.45,dark);
-// Joined storage return directly beside the main entrance, leaving its opening clear.
-builtInCabinetBox(4.43,1.215,5.405,1.00,2.37,.33,'-z');
-box(4.43,.045,5.405,.96,.09,.29,dark);
-for(const y of [.48,.92,1.36,1.80]){box(5.22,y,5.345,.54,.018,.45,white);box(4.43,y,5.405,.96,.018,.29,white);}
-
-// Composite front has a real cut-out for the sofa and a separate desk opening.
-function cabinetFaceShape(points){const shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(p[0]-3.33,p[1]-1.20):shape.moveTo(p[0]-3.33,p[1]-1.20));shape.closePath();return shape}
-const cabinetFrontOutline=cabinetFaceShape([[1.10,.06],[1.95,.06],[1.95,1.25],[3.95,1.25],[3.95,1.50],[5.12,1.50],[5.12,.06],[5.57,.06],[5.57,2.37],[1.10,2.37]]);
-const cabinetEndFiller=cabinetFaceShape([[5.53,.06],[5.57,.06],[5.57,1.50],[5.53,1.50]]);
-const cabinetDrawerFace=cabinetFaceShape([[5.12,.08],[5.48,.08],[5.48,.65],[5.12,.65]]);
-tagCabinetMirror(mirrorPanel(4.925,1.20,3.33,4.40,2.40,-Math.PI/2,new THREE.ShapeGeometry(cabinetFrontOutline),false));
+// Keep the entry tower on the same straight wall; no perpendicular storage return.
+for(const y of [.48,.92,1.36,1.80])box(5.22,y,5.345,.54,.018,.45,white);
+// Full-height divider on the desk's left when seated facing the right wall.
+// This belongs to the built-in storage, including visibility and selection.
+box(5.21,1.20,4.015,.60,2.40,.025,white,true);
+livingBuiltIn.userData.deskSeparator={side:'left',widthCm:60,heightCm:240,thicknessCm:2.5};
+// Each cabinet receives its own rectangular mirrored front.
+for(const section of livingBuiltIn.userData.cabinetSections){
+ tagCabinetMirror(mirrorPanel(section.x-section.w/2-.005,section.base+section.height/2,section.z,section.d-.025,section.height-.04,-Math.PI/2));
+}
 tagCabinetMirror(mirrorPanel(5.285,.65,2.97,1.94,1.10,-Math.PI/2));
 tagCabinetMirror(mirrorPanel(5.505,1.115,4.56,1.00,.65,-Math.PI/2));
-tagCabinetMirror(mirrorPanel(4.43,1.215,5.235,.96,2.31,Math.PI));
 // Fine joints divide the mirrored front into usable cabinet doors.
 box(4.920,1.215,1.55,.008,2.31,.008,gold);
 for(const z of [2.47,2.97,3.47])box(4.920,1.81,z,.008,1.12,.008,gold);
 for(const z of [4.47])box(4.920,1.935,z,.008,.87,.008,gold);
-box(4.43,1.215,5.229,.008,2.31,.008,gold);
+
 endFurniture();
 // The desk faces the right wall; 60 cm is its full worktop depth.
 const livingWorkDesk=beginFurniture('Living room work desk');
@@ -1109,7 +1108,7 @@ for(const group of furnitureGroups){
  const sections=group.userData.cabinetSections;if(!sections?.length)continue;
  group.userData.cabinetOpen=false;group.userData.dynamicCabinetMirrors=[];group.userData.closedCabinetDecor=[];
  if(group===livingBuiltIn)group.traverse(mesh=>{if(mesh.isMesh&&mesh.material===gold&&(Math.abs(mesh.position.x-4.920)<.003||Math.abs(mesh.position.z-5.229)<.003))group.userData.closedCabinetDecor.push(mesh)});
- const fronts=livingMirrors.filter(panel=>owningFurniture(panel)===group&&(group.name==='Bedroom wardrobe'||group===livingBuiltIn&&(panel.geometry.type==='ShapeGeometry'||Math.abs(panel.rotation.y-Math.PI)<.001)));
+ const fronts=livingMirrors.filter(panel=>owningFurniture(panel)===group&&(group.name==='Bedroom wardrobe'||group===livingBuiltIn&&(livingBuiltIn.userData.cabinetSections.some(section=>Math.abs(panel.position.x-(section.x-section.w/2-.005))<.001&&Math.abs(panel.position.z-section.z)<.001))));
  for(const panel of fronts){const entry=mirrorEntries.find(e=>e.parts.includes(panel));if(!entry)continue;for(const part of [panel,...(panel.userData.frameParts||[])])part.userData.closedCabinetOwner=group}
  for(const section of sections){
   section.frontExtras=[];
