@@ -48,7 +48,7 @@ window.finishLoading=function(){if(window.walkthroughRendered)return;window.walk
 </script><details id="map-panel"><summary>Map</summary><canvas id="map" width="260" height="290"></canvas></details><details id="movement-panel" open><summary>Movement</summary><div class="pad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="menus-toggle" type="button" aria-pressed="false" aria-controls="control-dock map-panel compass">Hide menus</button></details><aside id="control-dock" aria-label="Room controls"><nav class="bar" aria-label="Room controls"><details id="main-menu" open><summary>Room controls</summary><div class="mode-controls"><div class="menu-buttons"><button id="normal-mode" aria-pressed="true" class="active">Normal mode</button><button id="furniture-mode" aria-pressed="false">Furniture mode: off</button><button id="measure-toggle" aria-pressed="false">Measure: off</button></div><p class="mode-help">Doors work in every mode. Normal: click cabinets to open. Furniture: hover for names and dimensions; click to hide, or click hidden outlines to restore.</p><p id="interaction-status" role="status" aria-live="polite"></p></div>
 <details class="menu-row" id="explore-menu" open><summary>Explore</summary><div class="menu-buttons"><button id="living">Living</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div><p class="section-label">Sit or lie down</p><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div><div id="viewer-tools"><label for="eye-height">Eye height above floor: <output id="height-value">158 cm</output></label><input id="eye-height" type="range" min="40" max="220" value="158" step="1"><label for="viewer-fov">Field of view: <output id="fov-value">65°</output></label><input id="viewer-fov" type="range" min="35" max="100" value="65" step="1"><div class="fov-range-labels"><span>Narrow</span><span>Wide</span></div><button id="fov-reset" type="button">Reset view angle</button></div></details>
 <details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
-<details class="menu-row" id="furniture-list-panel"><summary>Furniture</summary><label for="built-in-design" class="design-label">Living room built-in design</label><select id="built-in-design"><option value="0">1 · Full mirrored storage (original)</option><option value="1">2 · Gallery shelves</option><option value="2">3 · Floating canopy</option><option value="3">4 · Modular grid</option></select><p id="built-in-design-description" class="menu-hint">Original design: full-height end towers and overhead storage around the sofa.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
+<details class="menu-row" id="furniture-list-panel"><summary>Furniture</summary><label for="built-in-design" class="design-label">Living room built-in design</label><select id="built-in-design"><option value="0">1 · Full mirrored storage (original)</option><option value="1">2 · Gallery shelves</option><option value="2">3 · Floating canopy</option><option value="3">4 · Modular grid</option></select><p id="built-in-design-description" class="menu-hint">40 cm maximum depth, aligned with the balcony door. Integrated desk: 100 × 40 cm.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
 <details class="menu-row" id="mirrors-menu"><summary>Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">20%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="20"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#808080"><output id="mirror-backing-hex">#808080</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div><details><summary>Individual mirrors</summary><button id="mirrors-show-all">Show all</button><button id="mirrors-hide-all">Hide all</button><div id="mirror-list"></div></details></details>
 <details class="menu-row" id="lighting-menu"><summary>Lighting &amp; time</summary><div class="menu-buttons"><button id="room-lights-on">All room lights on</button><button id="room-lights-off">All room lights off</button></div><details id="sun-settings" open><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">08:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="480" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
 <input id="sun-time" type="hidden" value="08:00"><label>Date <input id="sun-date" type="date" value="2026-12-08"></label>
@@ -614,13 +614,13 @@ function syncMenuHeight(){document.documentElement.style.setProperty('--menu-hei
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncMenuHeight).observe(document.querySelector('.bar'));
 
 
-// One built-in furniture assembly, including the 100 × 60 cm work desk.
-const livingCabinetSpec={startZ:1.08,endZ:5.59,height:2.40,frontX:4.93,sofaRecess:{startZ:1.97,endZ:3.97,clearHeight:1.22},desk:{width:1,depth:.60,top:.75,startZ:4.06,endZ:5.06}};
+// One built-in furniture assembly, including the 100 × 40 cm work desk.
+const livingCabinetSpec={startZ:1.08,endZ:5.59,height:2.40,maxDepth:.40,frontX:balconyDoorSpec.left+balconyDoorSpec.width,overheadDepth:5.30-(balconyDoorSpec.left+balconyDoorSpec.width),sofaRecess:{startZ:1.97,endZ:3.97,clearHeight:1.22},desk:{width:1,depth:.40,top:.75,startZ:4.06,endZ:5.06}};
 const cabinetMirrorPanels=[];
 function tagCabinetMirror(panel){panel.name='living room cabinet mirror';panel.userData.mirrorGroupName='living room cabinet mirror';cabinetMirrorPanels.push(panel);return panel}
 const livingBuiltIn=beginFurniture('Living room built-in storage');endFurniture();
 const livingBuiltInDesigns=[
- {name:'1 · Full mirrored storage',description:'Original design: full-height end towers and deep overhead storage around the sofa.'},
+ {name:'1 · Full mirrored storage',description:'Original design: 40 cm end towers and shallow overhead storage around the sofa.'},
  {name:'2 · Gallery shelves',description:'Open display niches between upper and lower cupboards, with a lighter shelf band above the sofa.'},
  {name:'3 · Floating canopy',description:'A high cabinet band, open shelves above the desk, and tall storage at both ends.'},
  {name:'4 · Modular grid',description:'Smaller rectangular cupboards in a two-row grid, with stacked end cabinets and a desk display niche.'}
@@ -630,53 +630,53 @@ function buildLivingBuiltIn(index){
  const previous=currentFurniture;currentFurniture=livingBuiltIn;
  livingBuiltIn.userData.isLShaped=false;livingBuiltIn.userData.designIndex=index;livingBuiltIn.userData.designName=livingBuiltInDesigns[index].name;
  livingBuiltIn.userData.cabinetSections=[];livingBuiltIn.userData.closedCabinetDecor=[];livingBuiltIn.userData.dynamicCabinetMirrors=[];livingBuiltIn.userData.cabinetOpen=false;
- livingBuiltIn.userData.desk={widthCm:100,depthCm:60,heightCm:75};
- function module(z,width,base,height,depth=.58){
-  const x=4.93+depth/2;builtInCabinetBox(x,base+height/2,z,depth,height,width,'-x');
+ livingBuiltIn.userData.desk={widthCm:100,depthCm:40,heightCm:75};
+ function module(z,width,base,height,depth=livingCabinetSpec.maxDepth){
+  const x=livingCabinetSpec.frontX+depth/2;builtInCabinetBox(x,base+height/2,z,depth,height,width,'-x');
   const section=livingBuiltIn.userData.cabinetSections.at(-1);
   for(let y=base+.4;y<base+height-.12;y+=.42)box(x,y,z,depth-.04,.018,width-.04,white);
   if(base<.10)box(x,.045,z,depth-.04,.09,width-.04,dark);
-  const panel=tagCabinetMirror(mirrorPanel(4.925,base+height/2,z,width-.025,height-.04,-Math.PI/2,null,false));
+  const panel=tagCabinetMirror(mirrorPanel(livingCabinetSpec.frontX-.005,base+height/2,z,width-.025,height-.04,-Math.PI/2,null,false));
   for(const part of [panel,...panel.userData.frameParts])part.userData.closedCabinetOwner=livingBuiltIn;
   section.frontExtras=[];
  }
- function niche(z,width,base,height,depth=.58){
-  const x=4.93+depth/2,back=4.93+depth-.012;
+ function niche(z,width,base,height,depth=livingCabinetSpec.maxDepth){
+  const x=livingCabinetSpec.frontX+depth/2,back=livingCabinetSpec.frontX+depth-.012;
   box(back,base+height/2,z,.018,height,width,white);
   for(const y of [base,base+height])box(x,y,z,depth,.018,width,white);
   for(const edge of [-1,1])box(x,base+height/2,z+edge*(width/2-.009),depth,height,.018,white);
  }
- box(5.22,1.20,1.105,.58,2.40,.05,white,true);
+ box(livingCabinetSpec.frontX+.20,1.20,1.105,.40,2.40,.05,white,true);
  if(index===0){
   module(1.55,.84,.03,2.37);
-  for(const [z1,z2]of [[1.97,2.74],[2.74,3.77],[3.77,3.97]])module((z1+z2)/2,z2-z1,1.22,1.18,.37);
+  for(const [z1,z2]of [[1.97,2.74],[2.74,3.77],[3.77,3.97]])module((z1+z2)/2,z2-z1,1.22,1.18,livingCabinetSpec.overheadDepth);
   module(4.535,1.13,1.47,.93);module(5.345,.49,.03,2.37);
  }else if(index===1){
   module(1.55,.84,.03,.87);niche(1.55,.84,.93,.66);module(1.55,.84,1.62,.78);
-  for(const [z1,z2]of [[1.97,2.97],[2.97,3.97]])module((z1+z2)/2,z2-z1,1.88,.52,.37);
-  niche(2.97,2,1.28,.54,.37);module(4.56,1.08,1.84,.56);niche(4.56,1.08,1.10,.68);
+  for(const [z1,z2]of [[1.97,2.97],[2.97,3.97]])module((z1+z2)/2,z2-z1,1.88,.52,livingCabinetSpec.overheadDepth);
+  niche(2.97,2,1.28,.54,livingCabinetSpec.overheadDepth);module(4.56,1.08,1.84,.56);niche(4.56,1.08,1.10,.68);
   module(5.345,.49,.03,1.12);module(5.345,.49,1.18,1.22);
  }else if(index===2){
   module(1.55,.84,.03,2.37);module(5.345,.49,.03,2.37);
-  for(const [z1,z2]of [[1.97,2.97],[2.97,3.97]])module((z1+z2)/2,z2-z1,1.92,.48,.37);
+  for(const [z1,z2]of [[1.97,2.97],[2.97,3.97]])module((z1+z2)/2,z2-z1,1.92,.48,livingCabinetSpec.overheadDepth);
   module(4.56,1.08,1.92,.48);niche(4.56,1.08,1.22,.60);
-  box(5.12,1.34,2.97,.34,.025,2.0,white);
+  box(livingCabinetSpec.frontX+.105,1.34,2.97,.21,.025,2.0,white);
  }else{
   for(const [base,height]of [[.03,.75],[.81,.75],[1.59,.81]]){module(1.55,.84,base,height);module(5.345,.49,base,height)}
-  for(const [z1,z2]of [[1.97,2.64],[2.64,3.31],[3.31,3.97]])for(const [base,height]of [[1.24,.55],[1.82,.58]])module((z1+z2)/2,z2-z1,base,height,.37);
+  for(const [z1,z2]of [[1.97,2.64],[2.64,3.31],[3.31,3.97]])for(const [base,height]of [[1.24,.55],[1.82,.58]])module((z1+z2)/2,z2-z1,base,height,livingCabinetSpec.overheadDepth);
   module(4.56,1.08,1.78,.62);niche(4.56,1.08,1.13,.58);
  }
  // Recess backing is behind the existing sofa; all cupboard modules remain rectangular.
  box(5.30,.65,2.97,.020,1.14,2,white);
  tagCabinetMirror(mirrorPanel(5.285,.65,2.97,1.94,1.10,-Math.PI/2,null,false));
- tagCabinetMirror(mirrorPanel(5.505,1.115,4.56,1,.65,-Math.PI/2,null,false));
+ tagCabinetMirror(mirrorPanel(livingCabinetSpec.frontX+.395,1.115,4.56,1,.65,-Math.PI/2,null,false));
  // Left desk divider and its two mirrored faces belong to the same assembly.
- box(5.21,1.20,4.015,.60,2.40,.025,white,true);
- livingBuiltIn.userData.deskSeparator={side:'left',widthCm:60,heightCm:240,thicknessCm:2.5};
- for(const [z,angle]of [[4.030,0],[4.000,Math.PI]]){const panel=tagCabinetMirror(mirrorPanel(5.21,1.20,z,.58,2.38,angle,null,false));panel.userData.deskSeparatorMirror=true}
+ box(livingCabinetSpec.frontX+.20,1.20,4.015,.40,2.40,.025,white,true);
+ livingBuiltIn.userData.deskSeparator={side:'left',widthCm:40,heightCm:240,thicknessCm:2.5};
+ for(const [z,angle]of [[4.030,0],[4.000,Math.PI]]){const panel=tagCabinetMirror(mirrorPanel(livingCabinetSpec.frontX+.20,1.20,z,.38,2.38,angle,null,false));panel.userData.deskSeparatorMirror=true}
  // Integrated worktop and supports: no separate desk furniture item.
- box(5.21,.7275,4.56,.60,.045,1,stone,true);
- for(const z of [4.075,5.045])box(5.22,.3525,z,.56,.705,.025,white,true);
+ box(livingCabinetSpec.frontX+.20,.7275,4.56,.40,.045,1,stone,true);
+ for(const z of [4.075,5.045])box(livingCabinetSpec.frontX+.20,.3525,z,.36,.705,.025,white,true);
  currentFurniture=previous;
 }
 buildLivingBuiltIn(0);
@@ -685,6 +685,7 @@ box(4.48,.47,4.56,.46,.06,.48,cloth,true);
 box(4.255,.73,4.56,.065,.44,.46,cloth);
 for(const x of [4.31,4.65])for(const z of [4.39,4.73])box(x,.22,z,.025,.44,.025,gold);
 endFurniture();
+livingDeskChair.position.x+=.14;for(const blocker of blockers)if(blocker.owner===livingDeskChair)blocker.x+=.14;
 
 // Use the same sharp, black-backed finish for the bathroom mirror.
 bathroomMirror.removeFromParent();
@@ -1262,7 +1263,7 @@ function selectLivingBuiltInDesign(value){
  if(!mirrorsEnabled)for(const panel of cabinetMirrorPanels)panel.material=mirrorOffMaterial;
  updateMirrorFinish(mirrorTransparency*100,mirrorBackingColor);syncMirrorEntryVisibility(entry);
  document.getElementById('built-in-design').value=String(index);
- document.getElementById('built-in-design-description').textContent=livingBuiltInDesigns[index].description+' Desk: 100 × 60 × 75 cm; included in this furniture.';
+ document.getElementById('built-in-design-description').textContent=livingBuiltInDesigns[index].description+' Desk: 100 × 40 × 75 cm; storage depth ≤ 40 cm; aligned with the balcony door.';
  scene.updateMatrixWorld(true);markLightingShadowsDirty();
  announceAction('Built-in design: '+livingBuiltInDesigns[index].name);
 }
