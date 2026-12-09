@@ -181,16 +181,19 @@ beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.4
 beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.40;
 const mediaWall={startZ:1.08,endZ:5.59,height:2.40,towerWidth:1.20};
 const mediaCenterZ=(mediaWall.startZ+mediaWall.endZ)/2;
+const tallBay={depth:.56,backX:5.51,tableWidth:1.00,tableDepth:.50,tableHeight:.60,tableInset:.035,clearWidth:1.08};
+const cabinetFront=tallBay.backX-tallBay.depth;
+const cabinetFaceOffset=.005,screenDepth=.04;
 const screenDiagonal=65*.0254;
 const screenAspectDiagonal=Math.hypot(16,9);
-const screen={x:5.045,width:screenDiagonal*16/screenAspectDiagonal,height:screenDiagonal*9/screenAspectDiagonal};
+const screen={x:cabinetFront-cabinetFaceOffset+screenDepth/2,width:screenDiagonal*16/screenAspectDiagonal,height:screenDiagonal*9/screenAspectDiagonal};
 const screenGap=.10;
 const recessWidth=screen.width+2*screenGap;
 const narrowColumnWidth=(mediaWall.endZ-mediaWall.startZ-2*mediaWall.towerWidth-recessWidth)/2;
 const recessHeight=screen.height+2*screenGap;
 const screenCenterY=1.1485;
 const recessBottom=screenCenterY-recessHeight/2;
-beginFurniture('TV');const tvDisplay=box(screen.x,screenCenterY,mediaCenterZ,.04,screen.height,screen.width,dark);tvDisplay.name='65-inch TV';endFurniture();cabinet(4.98,1.55,.22,.75,2.1,'z');
+beginFurniture('TV');const tvDisplay=box(screen.x,screenCenterY,mediaCenterZ,screenDepth,screen.height,screen.width,dark);tvDisplay.name='65-inch TV';endFurniture();cabinet(4.98,1.55,.22,.75,2.1,'z');
 beginFurniture('Sofa');box(4.67,.35,2.83,.79,.48,1.85,cloth,true);box(5.01,.65,2.83,.17,.9,1.85,cloth);for(let z of [1.95,3.7])box(4.67,.55,z,.8,.5,.15,cloth);for(let z of [2.26,2.81,3.36])box(4.55,.62,z,.57,.12,.5,white);endFurniture();beginFurniture('Living room rug');box(4.05,.025,2.95,1.58,.025,2.08,mat('#e2ddd3',1));
 endFurniture();// Kitchen worktop and upper cupboards, fridge and wall-facing desk.
 beginFurniture('Kitchen counter');cabinet(2.11,3.42,1.18,.52,.84);box(2.11,.92,3.42,1.22,.06,.56,stone);box(1.88,.96,3.42,.48,.02,.34,dark);box(2.5,.96,3.42,.3,.02,.3,dark);box(1.88,1.12,3.23,.025,.33,.025,gold);endFurniture();cabinet(2.1,3.31,1.18,.3,.61,'x',1.6);beginFurniture('Fridge');cabinet(1.82,5.22,.61,.6,2.15);box(1.82,1.1,4.906,.53,1.89,.025,mat('#d8dddc',.25,.5));box(1.82,1.6,4.88,.48,.015,.02,dark);endFurniture();beginFurniture('Kitchen desk');box(2.42,.77,5.27,.53,.07,.5,stone,true);cabinet(2.42,5.43,.53,.22,.55,'x',1.65);endFurniture();beginFurniture('Kitchen chair');box(2.42,.48,4.87,.4,.08,.4,cloth);box(2.42,.72,4.69,.4,.45,.06,cloth);
@@ -644,8 +647,7 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncMenuHeight).observ
 
 
 // One symmetric built-in assembly around the TV recess.
-const livingCabinetSpec={maxDepth:.40,frontX:balconyDoorSpec.left+balconyDoorSpec.width,mediaDepth:5.30-(balconyDoorSpec.left+balconyDoorSpec.width)};
-const tallBay={depth:.56,backX:5.51,tableWidth:1.00,tableDepth:.50,tableHeight:.60,tableInset:.035,clearWidth:1.08};
+const livingCabinetSpec={maxDepth:.35,frontX:cabinetFront,mediaDepth:5.30-cabinetFront};
 const cabinetMirrorPanels=[];
 function tagCabinetMirror(panel){panel.name='living room cabinet mirror';panel.userData.mirrorGroupName='living room cabinet mirror';cabinetMirrorPanels.push(panel);return panel}
 const livingBuiltIn=beginFurniture('Living room built-in storage');endFurniture();
@@ -660,14 +662,14 @@ function buildLivingBuiltIn(){
   section.showTable=showTable;
   const count=pocket?2:1;
   for(let i=0;i<count;i++){
-   const panel=tagCabinetMirror(mirrorPanel(faceX-.005,base+height/2,z+width*((i+.5)/count-.5),width/count-.008,height-.012,-Math.PI/2,null,false));
+   const panel=tagCabinetMirror(mirrorPanel(faceX-cabinetFaceOffset,base+height/2,z+width*((i+.5)/count-.5),width/count-.008,height-.012,-Math.PI/2,null,false));
    for(const part of [panel,...panel.userData.frameParts])part.userData.closedCabinetOwner=livingBuiltIn;
   }
  }
  const recessTop=recessBottom+recessHeight;
  const topHeight=mediaWall.height-recessTop;
  const mediaDepth=livingCabinetSpec.mediaDepth;
- const bayFront=tallBay.backX-tallBay.depth;
+ const bayFront=front;
  for(const side of [-1,1]){
   const narrowZ=mediaCenterZ+side*(recessWidth+narrowColumnWidth)/2;
   module(narrowZ,narrowColumnWidth,recessTop,topHeight);
@@ -679,7 +681,13 @@ function buildLivingBuiltIn(){
  }
  module(mediaCenterZ,recessWidth,recessTop,topHeight,mediaDepth);
  module(mediaCenterZ,recessWidth,.065,recessBottom-.065,mediaDepth);
- box(5.295,screenCenterY,mediaCenterZ,.018,recessHeight,recessWidth,white);
+ // The trim and TV face share the same plane as the cabinet fronts.
+ const trimDepth=.018,trimX=front-cabinetFaceOffset+trimDepth/2;
+ for(const side of [-1,1]){
+  box(trimX,screenCenterY,mediaCenterZ+side*(screen.width+screenGap)/2,trimDepth,screen.height,screenGap,white);
+  box(trimX,screenCenterY+side*(screen.height+screenGap)/2,mediaCenterZ,trimDepth,screenGap,recessWidth,white);
+ }
+ box(screen.x+screenDepth/2+trimDepth/2,screenCenterY,mediaCenterZ,trimDepth,recessHeight,recessWidth,white);
  endFurniture();
 }
 buildLivingBuiltIn();
@@ -755,7 +763,7 @@ rgbOutline([[3.16,1.18],[4.80,1.18],[4.80,5.12],[3.81,5.12],[3.81,5.47],[3.16,5.
 perimeter(1.8,3.27,2.86,5.43,'#ff58ba');
 // Concealed strips below media storage, wall cupboards, wardrobes and kitchen base units.
 currentFurniture=livingBuiltIn;
-rgbStrip(5.195,.051,mediaCenterZ,.16,recessWidth-.10,'#27d8ff');
+rgbStrip(cabinetFront+.10,.051,mediaCenterZ,.16,recessWidth-.10,'#27d8ff');
 endFurniture();
 rgbStrip(2.1,1.585,3.31,1.1,.23,'#ff58ba');
 rgbStrip(2.42,1.635,5.43,.47,.16,'#ff58ba').userData.rgbName='Kitchen · cabinet strip 3';
