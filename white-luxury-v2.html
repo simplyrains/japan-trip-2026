@@ -47,7 +47,7 @@ window.addEventListener('error',window.showLoadingError);
 window.finishLoading=function(){if(window.walkthroughRendered)return;window.walkthroughRendered=true;const panel=document.getElementById('loading');panel.setAttribute('aria-busy','false');document.getElementById('loading-message').textContent='Your walkthrough is ready';panel.classList.add('done');setTimeout(()=>panel.remove(),400);};
 </script><details id="map-panel"><summary>Map</summary><canvas id="map" width="260" height="290"></canvas></details><details id="movement-panel" open><summary>Movement</summary><div class="pad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="menus-toggle" type="button" aria-pressed="false" aria-controls="control-dock map-panel compass">Hide menus</button></details><aside id="control-dock" aria-label="Room controls"><nav class="bar" aria-label="Room controls"><details id="main-menu" open><summary>Room controls</summary><div class="mode-controls"><div class="menu-buttons"><button id="normal-mode" aria-pressed="true" class="active">Normal mode</button><button id="furniture-mode" aria-pressed="false">Furniture mode: off</button><button id="measure-toggle" aria-pressed="false">Measure: off</button></div><p class="mode-help">Doors work in every mode. Normal: click cabinets to open. Furniture: hover for names and dimensions; click to hide, or click hidden outlines to restore.</p><p id="interaction-status" role="status" aria-live="polite"></p></div>
 <details class="menu-row" id="explore-menu" open><summary>Explore</summary><div class="menu-buttons"><button id="living">Living</button><button id="media-view">Face TV</button><button id="sofa-view">Face sofa</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div><p class="section-label">Sit or lie down</p><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div><div id="viewer-tools"><label for="eye-height">Eye height above floor: <output id="height-value">158 cm</output></label><input id="eye-height" type="range" min="40" max="220" value="158" step="1"><label for="viewer-fov">Field of view: <output id="fov-value">65°</output></label><input id="viewer-fov" type="range" min="35" max="100" value="65" step="1"><div class="fov-range-labels"><span>Narrow</span><span>Wide</span></div><button id="fov-reset" type="button">Reset view angle</button></div></details>
-<details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
+<details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="middle-wall-glass" aria-pressed="false">Middle wall: solid</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
 <details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><label for="built-in-design" class="design-label">Living room built-in design</label><select id="built-in-design" aria-describedby="built-in-design-description"><option value="0">1 · Full-height storage</option><option value="1">2 · Display gallery</option><option value="2">3 · Floating storage</option></select><p id="built-in-design-description" class="menu-hint" aria-live="polite"></p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
 <details class="menu-row" id="mirrors-menu"><summary>Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">20%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="20"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#808080"><output id="mirror-backing-hex">#808080</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div><details><summary>Individual mirrors</summary><button id="mirrors-show-all">Show all</button><button id="mirrors-hide-all">Hide all</button><div id="mirror-list"></div></details></details>
 <details class="menu-row" id="lighting-menu"><summary>Lighting &amp; time</summary><div class="menu-buttons"><button id="room-lights-on">All room lights on</button><button id="room-lights-off">All room lights off</button></div><details id="sun-settings" open><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">08:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="480" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
@@ -126,7 +126,17 @@ windowPart(1.45,.55,.027,.55);
 for(const [x,w] of [[.775,.415],[1.45,.865],[2.125,.415]])windowPart(x,1.45,w,1.16,glass,.018);
 for(const x of [1.0,1.90])windowPart(x,.55,.865,.55,glass,.018);
 // Fixed external bedroom/balcony divider and retained internal renovation partitions.
-wz(3.01,.515,1.03);wz(3.01,2.97,2.24);
+wz(3.01,.515,1.03);
+const middleWall=wz(3.01,2.97,2.24);
+const middleGlazing=new THREE.Group();
+middleGlazing.name='Fixed glass partition between living room and bedroom';
+buildingStructure.add(middleGlazing);
+middleGlazing.visible=false;
+const middlePane=structureBox(3.01,1.2,2.97,.012,2.37,2.21,glass,false,middleGlazing);
+middlePane.castShadow=false;
+for(const z of [1.865,4.075])structureBox(3.01,1.2,z,.045,2.4,.03,existingFrame,false,middleGlazing);
+for(const y of [.015,2.385])structureBox(3.01,y,2.97,.045,.03,2.24,existingFrame,false,middleGlazing);
+let middleWallIsGlass=false;
 wx(1.61,3.12,2.80);wz(1.66,3.58,.92);wz(1.66,5.165,.85);
 const showerFixedPane=structureBox(.415,1.2,4.015,.83,2.4,.025,glass,true);
 // Existing balcony door opening: estimated 1.60 W x 2.05 H, with fixed header.
@@ -592,7 +602,7 @@ function mirrorPanel(x,y,z,width,height,rotation,geometry=null,withFrame=true){
  panel.userData.frameParts=(currentFurniture||scene).children.slice(mirrorFrameStart);return panel;
 }
 // Upper mirrored band on the west wall above the sofa.
-mirrorPanel(3.075,2.16,2.97,2.08,.23,Math.PI/2);
+const middleLivingMirror=mirrorPanel(3.075,2.16,2.97,2.08,.23,Math.PI/2);
 // South entrance wall: mirror beside the permanently closed yellow door.
 
 // North balcony wall: narrow mirror panels beside the clear glass opening.
@@ -601,7 +611,7 @@ mirrorPanel(3.24,1.19,1.088,.34,1.98,0);
 
 // Bedroom mirrors on each wall; glazing and door openings remain clear.
 mirrorPanel(.015,1.59,1.59,2.24,1.1,Math.PI/2);
-mirrorPanel(2.945,1.55,2.48,.91,1.35,-Math.PI/2);
+const middleBedroomMirror=mirrorPanel(2.945,1.55,2.48,.91,1.35,-Math.PI/2);
 mirrorPanel(2.68,1.28,.015,.56,2.0,0);
 mirrorPanel(1.28,1.35,3.056,1.04,1.06,Math.PI);
 // Mirror below the bedroom AC, stopping before the bedroom glass doorway.
@@ -1010,7 +1020,7 @@ function updateMirrorFinish(transparencyPercent,color){
 document.getElementById('mirror-transparency').oninput=e=>updateMirrorFinish(e.target.value,mirrorBackingColor);
 document.getElementById('mirror-backing-color').oninput=e=>updateMirrorFinish(mirrorTransparency*100,e.target.value);
 updateMirrorFinish(20,'#808080');
-const mirrorNames=['Living · above TV','Living · balcony left','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
+const mirrorNames=['Living · above sofa','Living · balcony left','Bedroom · west wall','Bedroom · east wall','Bedroom · window wall','Bedroom · desk wall','Bedroom · below AC','Wardrobe · left door','Wardrobe · right door'];
 const mirrorEntries=livingMirrors.filter(panel=>!panel.userData.mirrorGroupName&&!panel.userData.bathroomMirror).map((panel,index)=>({name:mirrorNames[index]||'Mirror '+(index+1),panel,parts:[panel,...(panel.userData.frameParts||[])],enabled:true}));
 mirrorEntries.push({name:'living room cabinet mirror',panel:cabinetMirrorPanels[0],panels:cabinetMirrorPanels,parts:cabinetMirrorPanels.flatMap(panel=>[panel,...(panel.userData.frameParts||[])]),enabled:true});
 mirrorEntries.push({name:'Bathroom mirror',panel:bathroomMirror,parts:[bathroomMirror,bathroomMirrorFrame,...(bathroomMirror.userData.frameParts||[])],enabled:true});
@@ -1116,6 +1126,22 @@ function updateFurnitureHover(){
 }
 document.getElementById('furniture-mode').onclick=()=>setViewerMode(furnitureMode?'normal':'furniture');
 
+function isMiddleWallMirror(entry){
+ return entry.panel===middleLivingMirror||entry.panel===middleBedroomMirror;
+}
+document.getElementById('middle-wall-glass').onclick=({currentTarget:button})=>{
+ clearFurnitureHover();
+ hideToggleHover();
+ middleWallIsGlass=!middleWallIsGlass;
+ middleWall.visible=!middleWallIsGlass;
+ middleGlazing.visible=middleWallIsGlass;
+ for(const entry of mirrorEntries)if(isMiddleWallMirror(entry))syncMirrorEntryVisibility(entry);
+ markLightingShadowsDirty();
+ const label='Middle wall: '+(middleWallIsGlass?'clear glass':'solid');
+ button.textContent=label;
+ button.setAttribute('aria-pressed',String(middleWallIsGlass));
+ announceAction(label);
+};
 let slidingOpaque=false;
 const opaqueSlidingMaterial=mat('#f0eee7',.5);
 document.getElementById('sliding-opaque').onclick=e=>{
@@ -1180,7 +1206,7 @@ document.getElementById('shower-door').onclick=()=>toggleRoomDoor([...doorDefini
 function syncMirrorEntryVisibility(entry){
  for(const part of entry.parts){
   const closed=part.userData.closedCabinetOwner,opened=part.userData.openCabinetOwner;
-  part.visible=entry.enabled&&(!closed||!closed.userData.cabinetOpen)&&(!opened||opened.userData.cabinetOpen);
+  part.visible=entry.enabled&&!(middleWallIsGlass&&isMiddleWallMirror(entry))&&(!closed||!closed.userData.cabinetOpen)&&(!opened||opened.userData.cabinetOpen);
  }
 }
 for(const group of furnitureGroups){
@@ -1340,7 +1366,11 @@ function drawMap(){
  function polygon(points,fill){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(px(p[0]),pz(p[1])):ctx.moveTo(px(p[0]),pz(p[1])));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#687b7b';ctx.lineWidth=3;ctx.stroke()}
  polygon(surveyedInterior,'#f6f2e9');polygon(surveyedBalcony,'#d5e8eb');
  ctx.strokeStyle='#697778';ctx.lineWidth=3;
- for(const [x1,z1,x2,z2] of [[3.01,0,3.01,1.03],[3.01,1.85,3.01,4.09],[.21,3.12,3.01,3.12],[1.66,3.12,1.66,4.04],[1.66,4.74,1.66,5.59]]){ctx.beginPath();ctx.moveTo(px(x1),pz(z1));ctx.lineTo(px(x2),pz(z2));ctx.stroke()}
+ for(const [x1,z1,x2,z2] of [[3.01,0,3.01,1.03],[.21,3.12,3.01,3.12],[1.66,3.12,1.66,4.04],[1.66,4.74,1.66,5.59]]){ctx.beginPath();ctx.moveTo(px(x1),pz(z1));ctx.lineTo(px(x2),pz(z2));ctx.stroke()}
+ ctx.strokeStyle=middleWallIsGlass?'#508a96':'#697778';
+ if(middleWallIsGlass)ctx.setLineDash([4,3]);
+ ctx.beginPath();ctx.moveTo(px(3.01),pz(1.85));ctx.lineTo(px(3.01),pz(4.09));ctx.stroke();
+ ctx.setLineDash([]);
  ctx.font='12px system-ui';ctx.fillStyle='#53676b';ctx.fillText('Bedroom',px(.68),pz(1.4));ctx.fillText('Living',px(3.66),pz(2.48));ctx.fillText('Bath',px(.56),pz(4.4));ctx.fillText('Kitchen',px(1.8),pz(4.4));ctx.fillText('Balcony',px(3.47),pz(.53));ctx.fillText('27.56 + 2.51 m²',20,274);
  const x=px(camera.position.x),z=pz(camera.position.z);ctx.fillStyle='#ba8d42';ctx.beginPath();ctx.arc(x,z,5,0,7);ctx.fill();ctx.strokeStyle='#ba8d42';ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x-Math.sin(yaw)*15,z-Math.cos(yaw)*15);ctx.stroke();
 }
