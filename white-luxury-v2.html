@@ -48,7 +48,7 @@ window.finishLoading=function(){if(window.walkthroughRendered)return;window.walk
 </script><details id="map-panel"><summary>Map</summary><canvas id="map" width="260" height="290"></canvas></details><details id="movement-panel" open><summary>Movement</summary><div class="pad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="menus-toggle" type="button" aria-pressed="false" aria-controls="control-dock map-panel compass">Hide menus</button></details><aside id="control-dock" aria-label="Room controls"><nav class="bar" aria-label="Room controls"><details id="main-menu" open><summary>Room controls</summary><div class="mode-controls"><div class="menu-buttons"><button id="normal-mode" aria-pressed="true" class="active">Normal mode</button><button id="furniture-mode" aria-pressed="false">Furniture mode: off</button><button id="measure-toggle" aria-pressed="false">Measure: off</button></div><p class="mode-help">Doors work in every mode. Normal: click cabinets to open. Furniture: hover for names and dimensions; click to hide, or click hidden outlines to restore.</p><p id="interaction-status" role="status" aria-live="polite"></p></div>
 <details class="menu-row" id="explore-menu" open><summary>Explore</summary><div class="menu-buttons"><button id="living">Living</button><button id="media-view">Face TV</button><button id="sofa-view">Face sofa</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div><p class="section-label">Sit or lie down</p><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div><div id="viewer-tools"><label for="eye-height">Eye height above floor: <output id="height-value">158 cm</output></label><input id="eye-height" type="range" min="40" max="220" value="158" step="1"><label for="viewer-fov">Field of view: <output id="fov-value">65°</output></label><input id="viewer-fov" type="range" min="35" max="100" value="65" step="1"><div class="fov-range-labels"><span>Narrow</span><span>Wide</span></div><button id="fov-reset" type="button">Reset view angle</button></div></details>
 <details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="middle-wall-glass" aria-pressed="false">Middle wall: solid</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
-<details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><p class="menu-hint">Five columns with a centered 65-inch TV, two narrow storage columns, and two floor-level bays sized for a 100 × 50 × 60 cm table.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
+<details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><p class="menu-hint">L-shaped built-in with a centered 65-inch TV, two floor-level table bays, and a 40 cm-deep storage return beside the main door.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
 <details class="menu-row" id="mirrors-menu"><summary>Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">20%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="20"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#808080"><output id="mirror-backing-hex">#808080</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div><details><summary>Individual mirrors</summary><button id="mirrors-show-all">Show all</button><button id="mirrors-hide-all">Hide all</button><div id="mirror-list"></div></details></details>
 <details class="menu-row" id="lighting-menu"><summary>Lighting &amp; time</summary><div class="menu-buttons"><button id="room-lights-on">All room lights on</button><button id="room-lights-off">All room lights off</button></div><details id="sun-settings" open><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">08:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="480" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
 <input id="sun-time" type="hidden" value="08:00"><label>Date <input id="sun-date" type="date" value="2026-12-08"></label>
@@ -179,7 +179,9 @@ function builtInCabinetBox(x,y,z,w,height,d,front){const mesh=box(x,y,z,w,height
 beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();cabinet(2.26,2.81,1.02,.54);beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
 // Living: media wall, tall entrance storage, shallow display cupboards, sofa.
 beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.40;
-const mediaWall={startZ:1.08,endZ:5.59,height:2.40,towerWidth:1.20};
+const entryStorage={startX:3.87,endX:5.53,wallZ:5.59,depth:.40};
+const entryStorageFront=entryStorage.wallZ-entryStorage.depth;
+const mediaWall={startZ:1.08,endZ:entryStorageFront,height:2.40,towerWidth:1.20};
 const mediaCenterZ=(mediaWall.startZ+mediaWall.endZ)/2;
 const tallBay={depth:.56,backX:5.51,tableWidth:1.00,tableDepth:.50,tableHeight:.60,tableInset:.035,clearWidth:1.08};
 const cabinetFront=tallBay.backX-tallBay.depth;
@@ -189,7 +191,7 @@ const screenAspectDiagonal=Math.hypot(16,9);
 const screen={x:cabinetFront-cabinetFaceOffset+screenDepth/2,width:screenDiagonal*16/screenAspectDiagonal,height:screenDiagonal*9/screenAspectDiagonal};
 const screenGap=.10;
 const recessWidth=screen.width+2*screenGap;
-const narrowColumnWidth=(mediaWall.endZ-mediaWall.startZ-2*mediaWall.towerWidth-recessWidth)/2;
+const mediaEndFiller=(mediaWall.endZ-mediaWall.startZ-2*mediaWall.towerWidth-recessWidth)/2;
 const recessHeight=screen.height+2*screenGap;
 const screenCenterY=1.1485;
 const recessBottom=screenCenterY-recessHeight/2;
@@ -620,7 +622,6 @@ const middleBedroomMirror=wallMirror('Bedroom · middle wall',2.957,1.2,2.97,2.2
 wallMirror('Living · balcony left',3.245,1.2,1.083,.45,2.4,0);
 wallMirror('Living · balcony right',5.30,1.2,1.083,.46,2.4,0);
 wallMirror('Living · above balcony door',4.27,2.225,1.083,1.60,.35,0);
-wallMirror('Living · beside front door',4.70,1.2,5.587,1.66,2.4,Math.PI);
 wallMirror('Living · above front door',3.44,2.30,5.587,.86,.20,Math.PI);
 
 wallMirror('Bedroom · west wall',.003,1.2,1.58,2.28,2.4,Math.PI/2);
@@ -671,11 +672,9 @@ function buildLivingBuiltIn(){
  const mediaDepth=livingCabinetSpec.mediaDepth;
  const bayFront=front;
  for(const side of [-1,1]){
-  const narrowZ=mediaCenterZ+side*(recessWidth+narrowColumnWidth)/2;
-  module(narrowZ,narrowColumnWidth,recessTop,topHeight);
-  module(narrowZ,narrowColumnWidth,recessBottom,recessHeight);
-  module(narrowZ,narrowColumnWidth,.065,recessBottom-.065);
-  const z=mediaCenterZ+side*((recessWidth+mediaWall.towerWidth)/2+narrowColumnWidth);
+  const z=mediaCenterZ+side*(recessWidth+mediaWall.towerWidth)/2;
+  const fillerZ=z+side*(mediaWall.towerWidth+mediaEndFiller)/2;
+  box(front+.014,mediaWall.height/2,fillerZ,.028,mediaWall.height,mediaEndFiller,white);
   module(z,mediaWall.towerWidth,recessTop,topHeight,tallBay.depth,bayFront);
   module(z,mediaWall.towerWidth,0,recessTop,tallBay.depth,bayFront,true,side===-1);
  }
@@ -688,6 +687,20 @@ function buildLivingBuiltIn(){
   box(trimX,screenCenterY+side*(screen.height+screenGap)/2,mediaCenterZ,trimDepth,screenGap,recessWidth,white);
  }
  box(screen.x+screenDepth/2+trimDepth/2,screenCenterY,mediaCenterZ,trimDepth,recessHeight,recessWidth,white);
+ // The entrance-facing doors end where the media run meets the return.
+ const returnWidth=front-entryStorage.startX;
+ const returnX=(entryStorage.startX+front)/2;
+ const returnZ=entryStorageFront+entryStorage.depth/2;
+ for(const [base,height] of [[.065,recessTop-.065],[recessTop,topHeight]]){
+  const y=base+height/2;
+  builtInCabinetBox(returnX,y,returnZ,returnWidth,height,entryStorage.depth,'-z');
+  for(const side of [-1,1]){
+   const panel=tagCabinetMirror(mirrorPanel(returnX+side*returnWidth/4,y,entryStorageFront-cabinetFaceOffset,returnWidth/2-.008,height-.012,Math.PI,null,false));
+   for(const part of [panel,...panel.userData.frameParts])part.userData.closedCabinetOwner=livingBuiltIn;
+  }
+ }
+ const cornerWidth=entryStorage.endX-front;
+ box(front+cornerWidth/2,mediaWall.height/2,returnZ,cornerWidth,mediaWall.height,entryStorage.depth,white,true);
  endFurniture();
 }
 buildLivingBuiltIn();
@@ -759,18 +772,21 @@ function rgbLight(x,y,z,color,power,range){
 }
 function rgbOutline(points,color){for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];rgbStrip((a[0]+b[0])/2,2.31,(a[1]+b[1])/2,Math.max(.018,Math.abs(a[0]-b[0])),Math.max(.018,Math.abs(a[1]-b[1])),color)}}
 rgbOutline([[.32,.12],[2.84,.12],[2.84,3.0],[.33,3.0],[.33,2.62],[.12,2.62],[.12,.56],[.32,.56]],'#9c58ff');
-rgbOutline([[3.16,1.18],[4.80,1.18],[4.80,5.12],[3.81,5.12],[3.81,5.47],[3.16,5.47]],'#27d8ff');
+const livingRgbEast=cabinetFront-.09,livingRgbReturn=entryStorageFront-.09;
+const livingRgbDoorEdge=entryStorage.startX-.06;
+rgbOutline([[3.16,1.18],[livingRgbEast,1.18],[livingRgbEast,livingRgbReturn],[livingRgbDoorEdge,livingRgbReturn],[livingRgbDoorEdge,5.47],[3.16,5.47]],'#27d8ff');
 perimeter(1.8,3.27,2.86,5.43,'#ff58ba');
 // Concealed strips below media storage, wall cupboards, wardrobes and kitchen base units.
 currentFurniture=livingBuiltIn;
 rgbStrip(cabinetFront+.10,.051,mediaCenterZ,.16,recessWidth-.10,'#27d8ff');
+rgbStrip((entryStorage.startX+cabinetFront)/2,.051,entryStorageFront+.055,cabinetFront-entryStorage.startX-.08,.025,'#27d8ff').userData.rgbName='Living · entrance storage strip';
 endFurniture();
 rgbStrip(2.1,1.585,3.31,1.1,.23,'#ff58ba');
 rgbStrip(2.42,1.635,5.43,.47,.16,'#ff58ba').userData.rgbName='Kitchen · cabinet strip 3';
-rgbLight(3.92,2.13,2.05,'#27d8ff',8,3.4);rgbLight(4.57,2.13,4.7,'#9560ff',8,3.4);
+rgbLight(3.92,2.13,2.05,'#27d8ff',8,3.4);rgbLight(livingRgbEast-.25,2.13,livingRgbReturn-.20,'#9560ff',8,3.4);
 rgbLight(.8,2.1,1.0,'#9860ff',7,3.4);rgbLight(2.35,2.1,2.5,'#eb66ff',6,2.5);
 rgbLight(2.25,2.08,4.4,'#ff58ba',6,2.4);
-rgbLight(5.02,.16,mediaCenterZ,'#27d8ff',3,1.8);rgbLight(2.3,1.4,3.63,'#ff58ba',2,1.6);
+rgbLight(cabinetFront-.07,.16,mediaCenterZ,'#27d8ff',3,1.8);rgbLight((entryStorage.startX+cabinetFront)/2,.16,entryStorageFront-.08,'#27d8ff',3,1.8);rgbLight(2.3,1.4,3.63,'#ff58ba',2,1.6);
 rgbLight(2.17,1.65,2.73,'#9c58ff',2,1.7);
 
 // Concealed bed glow with a ten-centimetre plinth gap.
