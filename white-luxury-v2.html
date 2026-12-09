@@ -47,7 +47,7 @@ window.addEventListener('error',window.showLoadingError);
 window.finishLoading=function(){if(window.walkthroughRendered)return;window.walkthroughRendered=true;const panel=document.getElementById('loading');panel.setAttribute('aria-busy','false');document.getElementById('loading-message').textContent='Your walkthrough is ready';panel.classList.add('done');setTimeout(()=>panel.remove(),400);};
 </script><details id="map-panel"><summary>Map</summary><canvas id="map" width="260" height="290"></canvas></details><details id="movement-panel" open><summary>Movement</summary><div class="pad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="menus-toggle" type="button" aria-pressed="false" aria-controls="control-dock map-panel compass">Hide menus</button></details><aside id="control-dock" aria-label="Room controls"><nav class="bar" aria-label="Room controls"><details id="main-menu" open><summary>Room controls</summary><div class="mode-controls"><div class="menu-buttons"><button id="normal-mode" aria-pressed="true" class="active">Normal mode</button><button id="furniture-mode" aria-pressed="false">Furniture mode: off</button><button id="measure-toggle" aria-pressed="false">Measure: off</button></div><p class="mode-help">Doors work in every mode. Normal: click cabinets to open. Furniture: hover for names and dimensions; click to hide, or click hidden outlines to restore.</p><p id="interaction-status" role="status" aria-live="polite"></p></div>
 <details class="menu-row" id="explore-menu" open><summary>Explore</summary><div class="menu-buttons"><button id="living">Living</button><button id="media-view">Face TV</button><button id="sofa-view">Face sofa</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div><p class="section-label">Sit or lie down</p><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div><div id="viewer-tools"><label for="eye-height">Eye height above floor: <output id="height-value">158 cm</output></label><input id="eye-height" type="range" min="40" max="220" value="158" step="1"><label for="viewer-fov">Field of view: <output id="fov-value">65°</output></label><input id="viewer-fov" type="range" min="35" max="100" value="65" step="1"><div class="fov-range-labels"><span>Narrow</span><span>Wide</span></div><button id="fov-reset" type="button">Reset view angle</button></div></details>
-<details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="middle-wall-glass" aria-pressed="false">Middle wall: solid</button><button id="sliding-opaque" aria-pressed="false">Sliding glass: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
+<details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="partition-doors" type="button">Partition doors: open</button><button id="sliding-opaque" aria-pressed="false">Glass privacy: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
 <details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><p class="menu-hint">L-shaped built-in with a centered 65-inch TV, two floor-level bays with inward-folding doors, and a 120 cm-wide, 30 cm-deep storage return beside the main door.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
 <details class="menu-row" id="mirrors-menu"><summary>Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">20%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="20"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#808080"><output id="mirror-backing-hex">#808080</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div><details><summary>Individual mirrors</summary><button id="mirrors-show-all">Show all</button><button id="mirrors-hide-all">Hide all</button><div id="mirror-list"></div></details></details>
 <details class="menu-row" id="lighting-menu"><summary>Lighting &amp; time</summary><div class="menu-buttons"><button id="room-lights-on">All room lights on</button><button id="room-lights-off">All room lights off</button></div><details id="sun-settings" open><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">08:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="480" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
@@ -127,16 +127,16 @@ for(const [x,w] of [[.775,.415],[1.45,.865],[2.125,.415]])windowPart(x,1.45,w,1.
 for(const x of [1.0,1.90])windowPart(x,.55,.865,.55,glass,.018);
 // Fixed external bedroom/balcony divider and retained internal renovation partitions.
 wz(3.01,.515,1.03);
-const middleWall=wz(3.01,2.97,2.24);
-const middleGlazing=new THREE.Group();
-middleGlazing.name='Fixed glass partition between living room and bedroom';
-buildingStructure.add(middleGlazing);
-middleGlazing.visible=false;
-const middlePane=structureBox(3.01,1.2,2.97,.012,2.37,2.21,glass,false,middleGlazing);
-middlePane.castShadow=false;
-for(const z of [1.865,4.075])structureBox(3.01,1.2,z,.045,2.4,.03,existingFrame,false,middleGlazing);
-for(const y of [.015,2.385])structureBox(3.01,y,2.97,.045,.03,2.24,existingFrame,false,middleGlazing);
-let middleWallIsGlass=false;
+const partition={x:3.01,start:1.03,leftJoin:1.95,rightJoin:4.12,end:5.59};
+const fixedGlassWidth=partition.rightJoin-partition.leftJoin;
+const fixedGlassZ=(partition.leftJoin+partition.rightJoin)/2;
+const partitionCenterPane=structureBox(partition.x,1.2,fixedGlassZ,.016,2.37,fixedGlassWidth,glass,true);
+partitionCenterPane.name='Fixed center glass panel';
+partitionCenterPane.castShadow=false;
+for(const z of [partition.start,partition.leftJoin,partition.rightJoin,partition.end])
+ structureBox(partition.x,1.2,z,.025,2.4,.024,existingFrame,false);
+for(const y of [.0125,2.3875])
+ structureBox(partition.x,y,(partition.start+partition.end)/2,.11,.025,partition.end-partition.start,existingFrame,false);
 wx(1.61,3.12,2.80);wz(1.66,3.58,.92);wz(1.66,5.165,.85);
 const showerFixedPane=structureBox(.415,1.2,4.015,.83,2.4,.025,glass,true);
 // Existing balcony door opening: estimated 1.60 W x 2.05 H, with fixed header.
@@ -148,8 +148,17 @@ structureBox(1.70,1.2,5.64,2.62,2.4,.10);structureBox(4.70,1.2,5.64,1.66,2.4,.10
 structureBox(3.44,2.275,5.64,.86,.25,.10,wall,false);
 
 function frame(x,z,w,axis='x',height=2.4,frameMaterial=gold){if(axis==='x'){box(x-w/2,height/2,z,.025,height,.045,frameMaterial);box(x+w/2,height/2,z,.025,height,.045,frameMaterial);box(x,height-.0125,z,w,.025,.045,frameMaterial)}else{box(x,height/2,z-w/2,.045,height,.025,frameMaterial);box(x,height/2,z+w/2,.045,height,.025,frameMaterial);box(x,height-.0125,z,.045,.025,w,frameMaterial)}}
-const sliders=[];function sliding(x,z,w,axis){frame(x,z,w,axis);let p=box(x,1.2,z,axis==='x'?w:.025,2.375,axis==='x'?.025:w,glass);sliders.push({p,pane:p,x,z,w,axis,isOpen:true})}
-sliding(3.01,1.44,.82,'z');sliding(3.01,4.83,1.48,'z');
+const sliders=[];
+const partitionSliders=[
+ ['Bedroom glass panel',partition.x-.043,partition.start,partition.leftJoin,1],
+ ['Kitchen glass panel',partition.x+.043,partition.rightJoin,partition.end,-1]
+].map(([name,x,start,end,direction])=>{
+ const w=end-start,z=(start+end)/2;
+ const pane=box(x,1.2,z,.016,2.375,w-.025,glass);
+ pane.castShadow=false;
+ return {p:pane,pane,x,z,w,axis:'z',travel:direction*w,height:2.4,frameMaterial:existingFrame,name,isOpen:true,partition:true};
+});
+sliders.push(...partitionSliders);
 frame(4.27,1.03,1.60,'x',2.05,existingFrame);
 frame(3.87,1.005,.80,'x',2.05,existingFrame);
 const balconyFixedPane=structureBox(3.87,1.025,1.005,.775,2.025,.018,glass,true);
@@ -178,7 +187,7 @@ function builtInCabinetBox(x,y,z,w,height,d,front){const mesh=box(x,y,z,w,height
 // Bedroom: 180 x 200 bed, south-facing worktop, wardrobe, headboard cupboards.
 beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();cabinet(2.26,2.81,1.02,.54);beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
 // Living: media wall, tall entrance storage, shallow display cupboards, sofa.
-beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.40;
+beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.16;
 const entryStorage={startX:3.87,endX:5.53,wallZ:5.59,depth:.30,width:1.20};
 const entryStorageFront=entryStorage.wallZ-entryStorage.depth;
 const mediaWall={startZ:1.08,endZ:entryStorage.wallZ-.40,height:2.40,towerWidth:1.20};
@@ -196,7 +205,30 @@ const recessHeight=screen.height+2*screenGap;
 const screenCenterY=1.1485;
 const recessBottom=screenCenterY-recessHeight/2;
 beginFurniture('TV');const tvDisplay=box(screen.x,screenCenterY,mediaCenterZ,screenDepth,screen.height,screen.width,dark);tvDisplay.name='65-inch TV';endFurniture();cabinet(4.98,1.55,.22,.75,2.1,'z');
-beginFurniture('Sofa');box(4.67,.35,2.83,.79,.48,1.85,cloth,true);box(5.01,.65,2.83,.17,.9,1.85,cloth);for(let z of [1.95,3.7])box(4.67,.55,z,.8,.5,.15,cloth);for(let z of [2.26,2.81,3.36])box(4.55,.62,z,.57,.12,.5,white);endFurniture();beginFurniture('Living room rug');box(4.05,.025,2.95,1.58,.025,2.08,mat('#e2ddd3',1));
+const sofaBackX=3.11;
+const sofaLeather=mat('#513831',.46),sofaSeatLeather=mat('#5d4036',.49),sofaSeam=mat('#3a2823',.55);
+const sofa=beginFurniture('Nitori NOARK2S sofa bed');
+sofa.userData.dimensionsCm=[210,84,86];
+sofa.userData.productUrl='https://www.nitori.co.th/products/3p-sofabed-n-shield-noark2s-dbr';
+function sofaPart(x,y,z,w,h,d,material,solid=false){
+ return box(sofaBackX+x,y,mediaCenterZ+z,w,h,d,material,solid);
+}
+sofaPart(.42,.20,0,.84,.29,2.10,sofaLeather,true);
+for(const z of [-.98,.98]){
+ sofaPart(.43,.46,z,.81,.24,.14,sofaLeather);
+ sofaPart(.43,.581,z,.74,.005,.125,sofaSeatLeather);
+ for(const x of [.09,.74])sofaPart(x,.0275,z,.055,.055,.07,dark);
+}
+for(const side of [-1,1]){
+ sofaPart(.4825,.3825,side*.45,.65,.095,.894,sofaSeatLeather);
+ const back=sofaPart(.143,.632,side*.45,.213,.431,.891,sofaSeatLeather);
+ back.rotation.z=.09;
+}
+sofaPart(.075,.454,0,.15,.812,1.812,sofaLeather);
+sofaPart(.836,.258,0,.008,.024,1.75,sofaSeam);
+sofaPart(.833,.216,0,.012,.017,.127,sofaSeam);
+endFurniture();
+beginFurniture('Living room rug');box(4.05,.025,2.95,1.58,.025,2.08,mat('#e2ddd3',1));
 endFurniture();// Kitchen worktop and upper cupboards, fridge and wall-facing desk.
 beginFurniture('Kitchen counter');cabinet(2.11,3.42,1.18,.52,.84);box(2.11,.92,3.42,1.22,.06,.56,stone);box(1.88,.96,3.42,.48,.02,.34,dark);box(2.5,.96,3.42,.3,.02,.3,dark);box(1.88,1.12,3.23,.025,.33,.025,gold);endFurniture();cabinet(2.1,3.31,1.18,.3,.61,'x',1.6);beginFurniture('Fridge');cabinet(1.82,5.22,.61,.6,2.15);box(1.82,1.1,4.906,.53,1.89,.025,mat('#d8dddc',.25,.5));box(1.82,1.6,4.88,.48,.015,.02,dark);endFurniture();beginFurniture('Kitchen desk');box(2.42,.77,5.27,.53,.07,.5,stone,true);cabinet(2.42,5.43,.53,.22,.55,'x',1.65);endFurniture();beginFurniture('Kitchen chair');box(2.42,.48,4.87,.4,.08,.4,cloth);box(2.42,.72,4.69,.4,.45,.06,cloth);
 endFurniture();// Retain bathroom sanitary positions and shower area.
@@ -306,10 +338,6 @@ const cushion=mat('#c4b8a5',.95);cushion.map=fabricMap;
 currentFurniture=furnitureGroups.find(g=>g.name==='Bed');for(const z of [.6,1.44]){const pillow=sphere(.72,.54,z,.32,.06,.22,cushion);pillow.rotation.y=Math.PI/2;}
 for(const x of [.292,2.068])box(x,.425,1.03,.012,.018,1.94,trim);
 for(let x=.4;x<1.99;x+=.035)box(x,.465,1.78,.012,.003,.14,cushion);
-endFurniture();currentFurniture=furnitureGroups.find(g=>g.name==='Sofa');for(const z of [2.34,3.25])sphere(4.73,.86,z,.11,.21,.22,cushion);
-// Visible feet and subtle seam lines on the sofa.
-for(const z of [2.05,3.6])for(const x of [4.37,4.94])box(x,.13,z,.035,.22,.035,gold);
-for(const z of [2.54,3.1])box(4.55,.687,z,.56,.003,.008,cushion);
 endFurniture();// Bathroom fittings: mirror panel, shower screen clips, drain and flush plate.
 let bathroomMirror=box(.072,1.46,4.53,.018,.7,.5,mat('#b6d2dd',.08,.88));let bathroomMirrorFinish=bathroomMirror.material;const bathroomMirrorFrame=box(.062,1.46,4.53,.026,.75,.55,gold);
 box(.9,.9,5.303,.18,.1,.018,gold);box(.72,.055,3.6,.12,.008,.12,dark);
@@ -617,8 +645,6 @@ function wallMirror(name,x,y,z,width,height,rotation){
  panel.name=name;
  return panel;
 }
-const middleLivingMirror=wallMirror('Living · middle wall',3.063,1.2,2.97,2.24,2.4,Math.PI/2);
-const middleBedroomMirror=wallMirror('Bedroom · middle wall',2.957,1.2,2.97,2.24,2.4,-Math.PI/2);
 wallMirror('Living · balcony left',3.245,1.2,1.083,.45,2.4,0);
 wallMirror('Living · balcony right',5.30,1.2,1.083,.46,2.4,0);
 wallMirror('Living · above balcony door',4.27,2.225,1.083,1.60,.35,0);
@@ -893,9 +919,17 @@ function updateDoors(){
  markLightingShadowsDirty();for(const s of sliders){s.isOpen??=true;s.p.position.x=s.x+(s.isOpen&&s.axis==='x'?(s.travel??s.w*.78):0);s.p.position.z=s.z+(s.isOpen&&s.axis==='z'?(s.travel??s.w*.78):0)}
  open=sliders.every(s=>s.isOpen);
  const all=document.getElementById('doors');if(all)all.textContent='Glass doors: '+(open?'open':sliders.every(s=>!s.isOpen)?'closed':'mixed');
+ const partitionButton=document.getElementById('partition-doors');
+ const bothOpen=partitionSliders.every(s=>s.isOpen);
+ partitionButton.textContent='Partition doors: '+(bothOpen?'open':partitionSliders.every(s=>!s.isOpen)?'closed':'mixed');
+ partitionButton.setAttribute('aria-pressed',String(bothOpen));
  const shower=sliders.find(s=>s.name==='Shower sliding door'),button=document.getElementById('shower-door');if(shower&&button){button.textContent='Shower door: '+(shower.isOpen?'open':'closed');button.setAttribute('aria-pressed',String(shower.isOpen))}
 }
 updateDoors();
+document.getElementById('partition-doors').onclick=()=>{
+ const next=!partitionSliders.every(panel=>panel.isOpen);
+ for(const panel of partitionSliders)if(panel.isOpen!==next)toggleRoomDoor(partitionDoorDefinitions.get(panel));
+};
 document.getElementById('doors').onclick=()=>{const next=!sliders.every(s=>s.isOpen);for(const s of sliders)s.isOpen=next;updateDoors()};
 document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 
@@ -904,7 +938,7 @@ function restAt(x,y,z,a,tilt){
  document.getElementById('stand').hidden=false;
 }
 document.getElementById('sit').onclick=()=>{
- const seatX=3.40;
+ const seatX=sofaBackX+.38;
  restAt(seatX,seatedEyeHeight,mediaCenterZ,-Math.PI/2,Math.atan2(screenCenterY-seatedEyeHeight,screen.x-seatX));
 };
 document.getElementById('media-view').onclick=()=>moveTo(4.04,mediaCenterZ,-Math.PI/2);
@@ -996,15 +1030,6 @@ for(const child of [...television.children])if(child!==tvDisplay){if(child.userD
 function moveAssemblyX(group,delta){group.position.x+=delta;for(const blocker of blockers)if(blocker.owner===group)blocker.x+=delta}
 const surveyFurnitureOffsets={'Bedroom wardrobe':-1.44,'Bedroom desk':1.25,'Bedroom computer':1.25,'Bedroom chair':1.25,'Kitchen counter':.20,'Kitchen wall cupboard':.20,'Fridge':.20,'Kitchen desk':.20,'Kitchen chair':.20,'Shower':.20,'LG FV1409H4W washer/dryer':.22};
 for(const group of furnitureGroups)if(group.name in surveyFurnitureOffsets)moveAssemblyX(group,surveyFurnitureOffsets[group.name]);
-scene.updateMatrixWorld(true);const surveyedSofa=furnitureGroups.find(group=>group.name==='Sofa');
-const sofaBounds=new THREE.Box3().setFromObject(surveyedSofa);
-surveyedSofa.rotation.y=Math.PI;
-surveyedSofa.position.set(3.075+sofaBounds.max.x,0,mediaCenterZ+sofaBounds.getCenter(new THREE.Vector3()).z);
-for(const blocker of blockers){
- if(blocker.owner!==surveyedSofa)continue;
- blocker.x=surveyedSofa.position.x-blocker.x;
- blocker.z=surveyedSofa.position.z-blocker.z;
-}
 if(fridgeAssembly){scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(fridgeAssembly),height=bounds.max.y-bounds.min.y;fridgeAssembly.scale.y=1.4/height;fridgeAssembly.position.y=-bounds.min.y*fridgeAssembly.scale.y;}
 function setFurnitureVisible(group,visible){
  clearFurnitureHover();group.visible=visible;markLightingShadowsDirty();
@@ -1136,28 +1161,14 @@ function updateFurnitureHover(){
 }
 document.getElementById('furniture-mode').onclick=()=>setViewerMode(furnitureMode?'normal':'furniture');
 
-function isMiddleWallMirror(entry){
- return entry.panel===middleLivingMirror||entry.panel===middleBedroomMirror;
-}
-document.getElementById('middle-wall-glass').onclick=({currentTarget:button})=>{
- clearFurnitureHover();
- hideToggleHover();
- middleWallIsGlass=!middleWallIsGlass;
- middleWall.visible=!middleWallIsGlass;
- middleGlazing.visible=middleWallIsGlass;
- for(const entry of mirrorEntries)if(isMiddleWallMirror(entry))syncMirrorEntryVisibility(entry);
- markLightingShadowsDirty();
- const label='Middle wall: '+(middleWallIsGlass?'clear glass':'solid');
- button.textContent=label;
- button.setAttribute('aria-pressed',String(middleWallIsGlass));
- announceAction(label);
-};
 let slidingOpaque=false;
 const opaqueSlidingMaterial=mat('#f0eee7',.5);
 document.getElementById('sliding-opaque').onclick=e=>{
  clearFurnitureHover();slidingOpaque=!slidingOpaque;
+ partitionCenterPane.material=slidingOpaque?opaqueSlidingMaterial:glass;
+ partitionCenterPane.castShadow=slidingOpaque;
  for(const s of sliders){s.pane.material=slidingOpaque?opaqueSlidingMaterial:glass;s.pane.castShadow=slidingOpaque}for(const s of sliders)if(s.fixedPane){s.fixedPane.material=slidingOpaque?opaqueSlidingMaterial:glass;s.fixedPane.castShadow=slidingOpaque;}markLightingShadowsDirty();
- e.target.textContent='Sliding glass: '+(slidingOpaque?'opaque':'clear');e.target.setAttribute('aria-pressed',String(slidingOpaque));
+ e.target.textContent='Glass privacy: '+(slidingOpaque?'opaque':'clear');e.target.setAttribute('aria-pressed',String(slidingOpaque));
 };
 function updateCompass(){
  // Model -Z faces the window at 150°; model +Z faces the main door at 330°.
@@ -1180,9 +1191,11 @@ function firstVisibleHit(x,y){
  return actionRay.intersectObjects(scene.children,true).find(hit=>hit.object.isMesh&&isInVisibleScene(hit.object))||null;
 }
 function doorForHit(hit){for(let p=hit?.object;p;p=p.parent){if(p.userData.frontDoor)return {kind:'front',name:'Main door'};if(p.userData.roomDoorId)return doorDefinitions.get(p.userData.roomDoorId)}return null}
+const partitionDoorDefinitions=new Map();
 for(let index=0;index<sliders.length;index++){
- const s=sliders[index],id='sliding-'+index,name=s.name||(index===0?'Bedroom sliding door':'Kitchen sliding door');
+ const s=sliders[index],id='sliding-'+index,name=s.name;
  const def={kind:'sliding',slider:s,name,id};doorDefinitions.set(id,def);
+ if(s.partition)partitionDoorDefinitions.set(s,def);
  s.p.traverse(part=>part.userData.roomDoorId=id);if(s.fixedPane)s.fixedPane.userData.roomDoorId=id;
 }
 const bathroomDefinition={kind:'bathroom',id:'bathroom',name:'Bathroom door'};doorDefinitions.set('bathroom',bathroomDefinition);
@@ -1216,7 +1229,7 @@ document.getElementById('shower-door').onclick=()=>toggleRoomDoor([...doorDefini
 function syncMirrorEntryVisibility(entry){
  for(const part of entry.parts){
   const closed=part.userData.closedCabinetOwner,opened=part.userData.openCabinetOwner;
-  part.visible=entry.enabled&&!(middleWallIsGlass&&isMiddleWallMirror(entry))&&(!closed||!closed.userData.cabinetOpen)&&(!opened||opened.userData.cabinetOpen);
+  part.visible=entry.enabled&&(!closed||!closed.userData.cabinetOpen)&&(!opened||opened.userData.cabinetOpen);
  }
 }
 for(const group of furnitureGroups){
@@ -1371,9 +1384,11 @@ function drawMap(){
  polygon(surveyedInterior,'#f6f2e9');polygon(surveyedBalcony,'#d5e8eb');
  ctx.strokeStyle='#697778';ctx.lineWidth=3;
  for(const [x1,z1,x2,z2] of [[3.01,0,3.01,1.03],[.21,3.12,3.01,3.12],[1.66,3.12,1.66,4.04],[1.66,4.74,1.66,5.59]]){ctx.beginPath();ctx.moveTo(px(x1),pz(z1));ctx.lineTo(px(x2),pz(z2));ctx.stroke()}
- ctx.strokeStyle=middleWallIsGlass?'#508a96':'#697778';
- if(middleWallIsGlass)ctx.setLineDash([4,3]);
- ctx.beginPath();ctx.moveTo(px(3.01),pz(1.85));ctx.lineTo(px(3.01),pz(4.09));ctx.stroke();
+ ctx.strokeStyle='#508a96';
+ ctx.setLineDash([4,3]);
+ for(const [a,b] of [[partition.leftJoin,partition.rightJoin],...partitionSliders.filter(panel=>!panel.isOpen).map(panel=>[panel.z-panel.w/2,panel.z+panel.w/2])]){
+  ctx.beginPath();ctx.moveTo(px(partition.x),pz(a));ctx.lineTo(px(partition.x),pz(b));ctx.stroke();
+ }
  ctx.setLineDash([]);
  ctx.font='12px system-ui';ctx.fillStyle='#53676b';ctx.fillText('Bedroom',px(.68),pz(1.4));ctx.fillText('Living',px(3.66),pz(2.48));ctx.fillText('Bath',px(.56),pz(4.4));ctx.fillText('Kitchen',px(1.8),pz(4.4));ctx.fillText('Balcony',px(3.47),pz(.53));ctx.fillText('27.56 + 2.51 m²',20,274);
  const x=px(camera.position.x),z=pz(camera.position.z);ctx.fillStyle='#ba8d42';ctx.beginPath();ctx.arc(x,z,5,0,7);ctx.fill();ctx.strokeStyle='#ba8d42';ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x-Math.sin(yaw)*15,z-Math.cos(yaw)*15);ctx.stroke();
