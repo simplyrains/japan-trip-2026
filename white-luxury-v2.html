@@ -172,7 +172,7 @@ beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurn
 const mediaBase=box(5.195,.255,2.97,.23,.38,1.65,white,true);
 recordCabinetBody(mediaBase,5.195,2.97,.23,1.65,.38,.065,'-x');
 for(const z of [2.695,3.245]){
- const seam=box(5.079,.255,z,.002,.35,.004,trim);
+ const seam=box(5.079,.255,z,.002,.35,.004,dark);
  currentFurniture.userData.cabinetSections[0].decor.push(seam);
 }
 endFurniture();cabinet(4.98,1.55,.22,.75,2.1,'z');
