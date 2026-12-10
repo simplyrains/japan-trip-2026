@@ -34,8 +34,8 @@
 #control-dock #furniture-list-panel{position:static;width:auto;max-height:none;background:none}
 #control-dock #furniture-list-panel>button{margin:8px 2px 4px 0}
 #control-dock #mirror-finish-controls{margin:6px 0}
-#control-dock #ceiling-light-list,#control-dock #rgb-list,#control-dock #mirror-list,#control-dock #furniture-list{max-height:35vh;overflow:auto;padding:4px}
-#control-dock #furniture-list-panel label,#control-dock #ceiling-light-list label,#control-dock #mirror-list label,#control-dock #rgb-list label{min-height:36px}
+#control-dock #ceiling-light-list,#control-dock #mirror-list,#control-dock #furniture-list{max-height:35vh;overflow:auto;padding:4px}
+#control-dock #furniture-list-panel label,#control-dock #ceiling-light-list label,#control-dock #mirror-list label{min-height:36px}
 #control-dock input[type="checkbox"]{width:18px;height:18px;flex:none}
 #menus-toggle{display:block;width:100%;margin-top:7px;padding:7px 4px;font-size:11px;min-height:32px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body.menus-hidden #control-dock,body.menus-hidden #compass,body.menus-hidden #map-panel,body.menus-hidden header{display:none!important}
@@ -48,13 +48,13 @@ window.finishLoading=function(){if(window.walkthroughRendered)return;window.walk
 </script><details id="map-panel"><summary>Map</summary><canvas id="map" width="260" height="290"></canvas></details><details id="movement-panel" open><summary>Movement</summary><div class="pad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="menus-toggle" type="button" aria-pressed="false" aria-controls="control-dock map-panel compass">Hide menus</button></details><aside id="control-dock" aria-label="Room controls"><nav class="bar" aria-label="Room controls"><details id="main-menu" open><summary>Room controls</summary><div class="mode-controls"><div class="menu-buttons"><button id="normal-mode" aria-pressed="true" class="active">Normal mode</button><button id="furniture-mode" aria-pressed="false">Furniture mode: off</button><button id="measure-toggle" aria-pressed="false">Measure: off</button></div><p class="mode-help">Doors work in every mode. Normal: click cabinets to open. Furniture: hover for names and dimensions; click to hide, or click hidden outlines to restore.</p><p id="interaction-status" role="status" aria-live="polite"></p></div>
 <details class="menu-row" id="explore-menu" open><summary>Explore</summary><div class="menu-buttons"><button id="living">Living</button><button id="media-view">Face TV</button><button id="sofa-view">Face sofa</button><button id="bedroom">Bedroom</button><button id="kitchen">Kitchen</button><button id="bathroom">Bathroom</button><button id="balcony">Balcony</button><button id="top">Top view</button><button id="full" aria-label="Fullscreen">⛶</button></div><p class="section-label">Sit or lie down</p><div class="menu-buttons"><button id="sit">Sit on sofa</button><button id="sleep-left">Lie down: L pillow</button><button id="sleep-right">Lie down: R pillow</button><button id="stand" hidden>Stand up</button></div><div id="viewer-tools"><label for="eye-height">Eye height above floor: <output id="height-value">158 cm</output></label><input id="eye-height" type="range" min="40" max="220" value="158" step="1"><label for="viewer-fov">Field of view: <output id="fov-value">65°</output></label><input id="viewer-fov" type="range" min="35" max="100" value="65" step="1"><div class="fov-range-labels"><span>Narrow</span><span>Wide</span></div><button id="fov-reset" type="button">Reset view angle</button></div></details>
 <details class="menu-row" id="doors-menu"><summary>Doors &amp; glass</summary><div class="menu-buttons"><button id="doors">Glass doors: open</button><button id="partition-doors" type="button">Partition doors: open</button><button id="sliding-opaque" aria-pressed="false">Glass privacy: clear</button><button id="bath-door" aria-pressed="true">Bathroom door: open</button><button id="shower-door" aria-pressed="false">Shower door: closed</button></div></details>
-<details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><p class="menu-hint">L-shaped built-in with a centered 65-inch TV, two floor-level bays with inward-folding doors, and a 129 cm-wide, 35 cm-deep storage return beside the main door.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
+<details class="menu-row" id="furniture-list-panel" open><summary>Furniture</summary><p class="menu-hint">L-shaped built-in with a centered 65-inch TV, two floor-level bays with inward-folding doors, and a 131 cm-wide, 35 cm-deep storage return beside the main door.</p><p class="menu-hint">Use Furniture mode to inspect dimensions and click items to hide or restore them.</p><button id="furniture-show-all">Show all furniture</button><button id="furniture-hide-all">Hide all furniture</button><div id="furniture-list"></div></details>
 <details class="menu-row" id="mirrors-menu"><summary>Mirrors</summary><div class="menu-buttons"><button id="mirrors-toggle" aria-pressed="true">Mirrors: on</button><div id="mirror-finish-controls"><label for="mirror-transparency">Mirror transparency <output id="mirror-transparency-value">20%</output></label><input id="mirror-transparency" type="range" min="0" max="100" step="1" value="20"><p>0% = full reflection · 100% = backing color only</p><label for="mirror-backing-color">Opaque backing color</label><div class="mirror-color-row"><input id="mirror-backing-color" type="color" value="#808080"><output id="mirror-backing-hex">#808080</output></div><p>Applies to every mirror, including the cabinet and bathroom.</p></div></div><details><summary>Individual mirrors</summary><button id="mirrors-show-all">Show all</button><button id="mirrors-hide-all">Hide all</button><div id="mirror-list"></div></details></details>
 <details class="menu-row" id="lighting-menu"><summary>Lighting &amp; time</summary><div class="menu-buttons"><button id="room-lights-on">All room lights on</button><button id="room-lights-off">All room lights off</button></div><details id="sun-settings" open><summary>Sunlight &amp; time</summary><label for="sun-time-slider">Simulate sunlight · <output id="sun-slider-value">08:00</output></label><input id="sun-time-slider" type="range" min="0" max="1439" value="480" step="1" aria-label="Sunlight time, midnight to 23:59"><div class="time-range-labels"><span>00:00</span><span>23:59</span></div>
 <input id="sun-time" type="hidden" value="08:00"><label>Date <input id="sun-date" type="date" value="2026-12-08"></label>
 <details><summary>Location: LPN Place Ratchayothin C (editable)</summary><label>Latitude <input id="sun-lat" type="number" value="13.8302159" min="-90" max="90" step="0.0001"></label><label>Longitude <input id="sun-lon" type="number" value="100.5716465" min="-180" max="180" step="0.0001"></label><label>UTC offset <input id="sun-zone" type="number" value="7" min="-12" max="14" step="0.25"></label></details>
-<label>Window view <select id="night-view-mode"><option value="auto" selected>Day / night photos: automatic</option><option value="day">08:00 daytime photo</option><option value="on">22:00 night photo</option><option value="off">Hide window photos</option></select></label><p id="night-photo-status">Your window photos · 8 Dec 2026, 08:00 / 7 Dec 2026, 22:00 · 2D backdrops facing 150°</p><p id="sun-status" role="status">Approximate solar position · window 150° · main door 330°.</p></details><details><summary>Ceiling lights</summary><button id="ceiling-on-all">All ceiling on</button><button id="ceiling-off-all">All ceiling off</button><p>Tap a ceiling fixture to switch it. At night, all room lights off leaves only faint outdoor illumination. Daylight remains when the sun is above the horizon.</p><div id="ceiling-light-list"></div></details><details><summary>RGB strips</summary><button id="rgb-show-all">Show all</button><button id="rgb-hide-all">Hide all</button><div id="rgb-list"></div></details></details>
-<details class="menu-row" id="help-menu"><summary>Help &amp; measurement</summary><button id="measure-clear">Clear measurement</button><p id="measure-status" role="status" aria-live="polite">Enable Measure, then tap two model surfaces. Dimensions follow this concept model.</p><details id="intro-panel"><summary>White Residence</summary><h1>White Residence</h1><p>Luxury white renovation · 27.56 m² interior · 2.4 m ceiling</p><p>Drag to look • WASD to move • Arrow keys to look • Touch arrows on mobile</p></details><details id="note" class="inline-help"><summary>Model notes</summary>Stepped building outline reconstructed from the dimensioned reference. Window and balcony-door sizes/heights are photo estimates; the dimensions are estimated from the supplied plan. Interior partition thickness and joinery depths remain design assumptions. Opaque white bathroom door; other doors are glass, with a yellow glass main entrance. Existing-style metal balcony railing: 1.5 m. Exterior window/door headers and concrete returns are retained. Window bearing: 150° clockwise from north; main door: 330°. Sun location: LPN Place Ratchayothin, Building C. Main door stays closed. Use the bathroom door button separately. Use Object visibility to switch ceiling lights and RGB strips individually.</details></details>
+<label>Window view <select id="night-view-mode"><option value="auto" selected>Day / night photos: automatic</option><option value="day">08:00 daytime photo</option><option value="on">22:00 night photo</option><option value="off">Hide window photos</option></select></label><p id="night-photo-status">Your window photos · 8 Dec 2026, 08:00 / 7 Dec 2026, 22:00 · 2D backdrops facing 150°</p><p id="sun-status" role="status">Approximate solar position · window 150° · main door 330°.</p></details><details><summary>Ceiling lights</summary><button id="ceiling-on-all">All ceiling on</button><button id="ceiling-off-all">All ceiling off</button><p>Tap a ceiling fixture to switch it. At night, all room lights off leaves only faint outdoor illumination. Daylight remains when the sun is above the horizon.</p><div id="ceiling-light-list"></div></details></details>
+<details class="menu-row" id="help-menu"><summary>Help &amp; measurement</summary><button id="measure-clear">Clear measurement</button><p id="measure-status" role="status" aria-live="polite">Enable Measure, then tap two model surfaces. Dimensions follow this concept model.</p><details id="intro-panel"><summary>White Residence</summary><h1>White Residence</h1><p>Luxury white renovation · 27.56 m² interior · 2.4 m ceiling</p><p>Drag to look • WASD to move • Arrow keys to look • Touch arrows on mobile</p></details><details id="note" class="inline-help"><summary>Model notes</summary>Stepped building outline reconstructed from the dimensioned reference. Window and balcony-door sizes/heights are photo estimates; the dimensions are estimated from the supplied plan. Interior partition thickness and joinery depths remain design assumptions. Opaque white bathroom door; other doors are glass, with a yellow glass main entrance. Existing-style metal balcony railing: 1.5 m. Exterior window/door headers and concrete returns are retained. Window bearing: 150° clockwise from north; main door: 330°. Sun location: LPN Place Ratchayothin, Building C. Main door stays closed. Use the bathroom door button separately. Use Lighting &amp; time to switch ceiling lights individually.</details></details>
 </details></nav></aside><script>(()=>{const button=document.getElementById('menus-toggle');button.addEventListener('click',()=>{const hidden=document.body.classList.toggle('menus-hidden');button.textContent=hidden?'Show menus':'Hide menus';button.setAttribute('aria-pressed',String(hidden));});})();</script><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -188,7 +188,7 @@ function builtInCabinetBox(x,y,z,w,height,d,front){const mesh=box(x,y,z,w,height
 beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();cabinet(2.26,2.81,1.02,.54);beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
 // Living: media wall, tall entrance storage, shallow display cupboards, sofa.
 beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.16;
-const entryStorage={startX:3.87,endX:5.53,wallZ:5.59,depth:.345,width:1.29};
+const entryStorage={startX:3.87,endX:5.53,wallZ:5.59,depth:.345,width:1.31};
 const entryStorageFront=entryStorage.wallZ-entryStorage.depth;
 const mediaWall={startZ:1.08,endZ:entryStorage.wallZ-.40,height:2.40,towerWidth:1.20};
 const mediaCenterZ=(mediaWall.startZ+mediaWall.endZ)/2;
@@ -716,7 +716,7 @@ function buildLivingBuiltIn(){
  const returnWidth=entryStorage.width;
  const returnEnd=entryStorage.startX+returnWidth;
  const returnX=entryStorage.startX+returnWidth/2;
- const doorWidth=Math.min(returnWidth,front-entryStorage.startX);
+ const doorWidth=Math.min(returnWidth,front-cabinetFaceOffset-entryStorage.startX);
  const doorMid=(entryStorage.startX+front)/2;
  const returnZ=entryStorageFront+entryStorage.depth/2;
  for(const [base,height] of [[.065,recessTop-.065],[recessTop,topHeight]]){
@@ -727,18 +727,21 @@ function buildLivingBuiltIn(){
   // Local +X points toward the entrance because the doors face -Z.
   section.doorOffset=(returnWidth-doorWidth)/2;
   for(const side of [-1,1]){
-   const panel=tagCabinetMirror(mirrorPanel(doorMid+side*doorWidth/4,y,entryStorageFront-cabinetFaceOffset,doorWidth/2-.008,height-.012,Math.PI,null,false));
+   const edgeExtension=side===1?.004:0;
+   const panel=tagCabinetMirror(mirrorPanel(doorMid+side*doorWidth/4+edgeExtension/2,y,entryStorageFront-cabinetFaceOffset,doorWidth/2-.008+edgeExtension,height-.012,Math.PI,null,false));
    for(const part of [panel,...panel.userData.frameParts])part.userData.closedCabinetOwner=livingBuiltIn;
   }
  }
  const cornerDepth=entryStorage.wallZ-mediaWall.endZ;
  const cornerWidth=entryStorage.endX-returnEnd;
  box(returnEnd+cornerWidth/2,mediaWall.height/2,mediaWall.endZ+cornerDepth/2,cornerWidth,mediaWall.height,cornerDepth,white,true);
- // A flush end panel bridges the short corner between the two cabinet faces.
+ // Extend the TV-side mirror plane to the perpendicular entrance mirror.
  const cornerFront=entryStorageFront-cabinetFaceOffset;
- const cornerJoinDepth=cornerFront-mediaWall.endZ;
- box(front-cabinetFaceOffset+.009,mediaWall.height/2,mediaWall.endZ+cornerJoinDepth/2,.018,mediaWall.height,cornerJoinDepth,white);
-
+ const lastDoorEdge=mediaWall.endZ-mediaEndFiller-.004;
+ const mirrorReturnWidth=cornerFront-lastDoorEdge;
+ const cornerMirrorZ=lastDoorEdge+mirrorReturnWidth/2;
+ box(front+.009,mediaWall.height/2,cornerMirrorZ,.018,mediaWall.height,mirrorReturnWidth,white);
+ tagCabinetMirror(mirrorPanel(front-cabinetFaceOffset,mediaWall.height/2,cornerMirrorZ,mirrorReturnWidth,mediaWall.height,-Math.PI/2,null,false));
  endFurniture();
 }
 buildLivingBuiltIn();
@@ -766,17 +769,16 @@ function markLightingShadowsDirty(){
 }
 function syncCeilingLights(){
  for(let index=0;index<ceilingLights.length;index++){
-  const entry=ceilingLights[index],on=entry.enabled&&!rgbOnly;
+  const entry=ceilingLights[index],on=entry.enabled;
   entry.light.intensity=on?entry.power:0;entry.bounce.intensity=on?.8:0;
   for(const material of entry.materials){material.emissiveIntensity=on?3:0;material.color.set(on?'#fff3d7':'#353a3b')}
   const input=document.getElementById('ceiling-visible-'+index);if(input)input.checked=on;
  }
 }
 function setCeilingLight(index,on){
- if(on&&rgbOnly){rgbOnly=false;for(const entry of ceilingLights)entry.enabled=false}
  ceilingLights[index].enabled=on;applyLighting();markLightingShadowsDirty();
 }
-function setAllCeilingLights(on){if(on)rgbOnly=false;for(const entry of ceilingLights)entry.enabled=on;applyLighting();markLightingShadowsDirty()}
+function setAllCeilingLights(on){for(const entry of ceilingLights)entry.enabled=on;applyLighting();markLightingShadowsDirty()}
 const downlightPositions=[[1.3,2.1],[4.27,2],[4.27,4.4],[2.3,4.3],[.83,4.5]];
 const downlightNames=['Bedroom · recessed light','Living · recessed light, balcony side','Living · recessed light, entrance side','Kitchen · recessed light','Bathroom · recessed light'];
 for(let index=0;index<downlightPositions.length;index++){
@@ -796,45 +798,6 @@ function led(x,z,w,d){
  registerCeilingLight(linearNames[linearIndex++],fixture,[material],x,z,2.30,true);
 }
 led(4.27,3.3,.8,.05);led(1.5,2.3,.75,.05);led(2.32,4.3,.5,.05);led(.83,4.35,.4,.05);led(4.17,.52,.5,.05);
-const rgbLights=[],rgbStrips=[];
-function rgbStrip(x,y,z,w,d,color){
- const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:3,roughness:.35});
- const o=box(x,y,z,w,.015,d,m);o.castShadow=false;rgbStrips.push(o);return o;
-}
-function perimeter(x1,z1,x2,z2,color){
- rgbStrip((x1+x2)/2,2.31,z1,x2-x1,.018,color);rgbStrip((x1+x2)/2,2.31,z2,x2-x1,.018,color);
- rgbStrip(x1,2.31,(z1+z2)/2,.018,z2-z1,color);rgbStrip(x2,2.31,(z1+z2)/2,.018,z2-z1,color);
-}
-function rgbLight(x,y,z,color,power,range){
- const l=new THREE.PointLight(color,power*.55,range,2);l.position.set(x,y,z);scene.add(l);rgbLights.push(l);
-}
-function rgbOutline(points,color){for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];rgbStrip((a[0]+b[0])/2,2.31,(a[1]+b[1])/2,Math.max(.018,Math.abs(a[0]-b[0])),Math.max(.018,Math.abs(a[1]-b[1])),color)}}
-rgbOutline([[.32,.12],[2.84,.12],[2.84,3.0],[.33,3.0],[.33,2.62],[.12,2.62],[.12,.56],[.32,.56]],'#9c58ff');
-const livingRgbEast=cabinetFront-.09,livingRgbReturn=entryStorageFront-.09;
-const livingRgbDoorEdge=entryStorage.startX-.06;
-rgbOutline([[3.16,1.18],[livingRgbEast,1.18],[livingRgbEast,livingRgbReturn],[livingRgbDoorEdge,livingRgbReturn],[livingRgbDoorEdge,5.47],[3.16,5.47]],'#27d8ff');
-perimeter(1.8,3.27,2.86,5.43,'#ff58ba');
-// Concealed strips below media storage, wall cupboards, wardrobes and kitchen base units.
-currentFurniture=livingBuiltIn;
-rgbStrip(cabinetFront+.055,.051,mediaCenterZ,.07,recessWidth-.10,'#27d8ff');
-rgbStrip(entryStorage.startX+entryStorage.width/2,.051,entryStorageFront+.055,entryStorage.width-.08,.025,'#27d8ff').userData.rgbName='Living · entrance storage strip';
-endFurniture();
-rgbStrip(2.1,1.585,3.31,1.1,.23,'#ff58ba');
-rgbStrip(2.42,1.635,5.43,.47,.16,'#ff58ba').userData.rgbName='Kitchen · cabinet strip 3';
-rgbLight(3.92,2.13,2.05,'#27d8ff',8,3.4);rgbLight(livingRgbEast-.25,2.13,livingRgbReturn-.20,'#9560ff',8,3.4);
-rgbLight(.8,2.1,1.0,'#9860ff',7,3.4);rgbLight(2.35,2.1,2.5,'#eb66ff',6,2.5);
-rgbLight(2.25,2.08,4.4,'#ff58ba',6,2.4);
-rgbLight(cabinetFront-.07,.16,mediaCenterZ,'#27d8ff',3,1.8);rgbLight(entryStorage.startX+entryStorage.width/2,.16,entryStorageFront-.08,'#27d8ff',3,1.8);rgbLight(2.3,1.4,3.63,'#ff58ba',2,1.6);
-rgbLight(2.17,1.65,2.73,'#9c58ff',2,1.7);
-
-// Concealed bed glow with a ten-centimetre plinth gap.
-currentFurniture=furnitureGroups.find(group=>group.name==='Bed');
-rgbStrip(1.18,.085,.17,1.60,.018,'#9c58ff').userData.rgbName='Bedroom · bed head edge';
-rgbStrip(1.18,.085,1.89,1.60,.018,'#9c58ff').userData.rgbName='Bedroom · bed foot edge';
-rgbStrip(.40,.085,1.03,.018,1.72,'#9c58ff').userData.rgbName='Bedroom · bed left edge';
-rgbStrip(1.96,.085,1.03,.018,1.72,'#9c58ff').userData.rgbName='Bedroom · bed right edge';
-endFurniture();
-rgbLight(1.18,.075,1.03,'#9c58ff',2.5,2.2);
 const windowAzimuthDeg=150;
 function earthToModel(east,north){const r=(180-windowAzimuthDeg)*Math.PI/180;return {x:-east*Math.cos(r)-north*Math.sin(r),z:-east*Math.sin(r)+north*Math.cos(r)}}
 let nightPhotoReady=false,nightPhotoFailed=false;
@@ -851,7 +814,7 @@ dayView.position.copy(nightView.position);dayView.name='Window view · 8 Dec 202
 let lastSunAboveHorizon=false;
 function syncNightView(){
  const mode=document.getElementById('night-view-mode').value||'auto';
- const isNight=sunSimulationEnabled?!lastSunAboveHorizon:(evening||rgbOnly);
+ const isNight=sunSimulationEnabled?!lastSunAboveHorizon:evening;
  nightView.visible=!nightPhotoFailed&&(mode==='on'||(mode==='auto'&&isNight));
  dayView.visible=!dayPhotoFailed&&(mode==='day'||(mode==='auto'&&!isNight));
  const status=document.getElementById('night-photo-status');
@@ -878,9 +841,9 @@ function updateSunlight(){
  lastSunAboveHorizon=p.up>0;syncNightView();
  const localSun=earthToModel(p.east,p.north);
  sun.position.set(2.765+localSun.x*15,p.up*15,2.795+localSun.z*15);
- sun.intensity=rgbOnly?0:Math.max(0,p.up)*3.8;
+ sun.intensity=Math.max(0,p.up)*3.8;
  sun.color.set(p.altitude<18?'#ffd1a0':'#fff1d9');sun.shadow.needsUpdate=true;
- if(!rgbOnly){hemi.intensity=p.up>0?.18+1.1*Math.sqrt(p.up):.0015;scene.background.set(p.up>0?(p.altitude<15?'#dca994':'#58b9ff'):'#050c20');scene.fog.color.copy(scene.background)}
+ {hemi.intensity=p.up>0?.18+1.1*Math.sqrt(p.up):.0015;scene.background.set(p.up>0?(p.altitude<15?'#dca994':'#58b9ff'):'#050c20');scene.fog.color.copy(scene.background)}
  document.getElementById('sun-status').textContent=get('sun-time')+' · altitude '+p.altitude.toFixed(1)+'° · azimuth '+p.azimuth.toFixed(1)+'°'+(p.up<=0?' · sun below horizon':'')+'. Approximate clear-sky preview; window faces 150° and main door 330°.';
  return p;
 }
@@ -895,12 +858,12 @@ function setSunTimeMinutes(value){
 document.getElementById('sun-time-slider').oninput=e=>setSunTimeMinutes(e.target.value);
 scene.traverse(o=>{if(o.isMesh&&o.material?.transparent&&o.material.opacity<.6)o.castShadow=false});
 
-let rgbOnly=false,evening=false;
+let evening=false;
 function applyLighting(){
- hemi.intensity=rgbOnly?0:(evening?.0015:1.25);sun.intensity=rgbOnly?0:(evening?0:3);
+ hemi.intensity=evening?.0015:1.25;sun.intensity=evening?0:3;
  syncCeilingLights();markLightingShadowsDirty();
- scene.background.set(rgbOnly?'#030613':(evening?'#284367':'#58b9ff'));
- scene.fog.color.copy(scene.background);renderer.toneMappingExposure=rgbOnly?1.05:1;
+ scene.background.set(evening?'#284367':'#58b9ff');
+ scene.fog.color.copy(scene.background);renderer.toneMappingExposure=1;
  if(sunSimulationEnabled)updateSunlight();else syncNightView();
 }
 
@@ -1028,7 +991,6 @@ scene.traverse(mesh=>{
  if(position.x>=2.94&&position.x<=3.09&&position.z>=1.0&&position.z<=5.60)mesh.material=white;
 });
 const fridgeAssembly=furnitureGroups.find(g=>g.name==='Fridge');
-for(const strip of rgbStrips){if(strip.parent!==scene||strip.position.y>2.25)continue;for(const group of furnitureGroups){const bounds=new THREE.Box3().setFromObject(group).expandByScalar(.08);if(bounds.containsPoint(strip.position)){group.attach(strip);break}}}
 // Keep the TV object limited to the physical 55-inch display, without attached trim.
 const television=furnitureGroups.find(group=>group.name==='TV');
 for(const child of [...television.children])if(child!==tvDisplay){if(child.userData.mirrorBacking)scene.attach(child);else child.removeFromParent()}
@@ -1073,38 +1035,12 @@ for(const input of document.querySelectorAll('[data-mirror-index]'))input.onchan
 document.getElementById('mirrors-show-all').onclick=()=>mirrorEntries.forEach((_,i)=>setMirrorVisible(i,true));
 document.getElementById('mirrors-hide-all').onclick=()=>mirrorEntries.forEach((_,i)=>setMirrorVisible(i,false));
 function isInVisibleScene(object){let p=object;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent}return false}
-const rgbBasePowers=rgbLights.map(light=>light.intensity),rgbAssignments=rgbLights.map(()=>[]),rgbEntries=[];
-scene.updateMatrixWorld(true);
-for(const strip of rgbStrips){
- let root=strip;while(root.parent)root=root.parent;if(root!==scene)continue;
- const position=strip.getWorldPosition(new THREE.Vector3());
- const zone=position.x>3.01?'Living':position.x<1.66&&position.z>3.12?'Bathroom':position.z>3.12?'Kitchen':'Bedroom';
- const ceiling=position.y>2.25,count=rgbEntries.filter(e=>e.zone===zone&&e.ceiling===ceiling).length+1;
- const entry={name:strip.userData.rgbName||(zone+' · '+(ceiling?'ceiling edge ':'cabinet strip ')+count),strip,zone,ceiling,enabled:true};
- let nearest=0,dist=Infinity;rgbLights.forEach((light,i)=>{const d=position.distanceTo(light.position);if(d<dist){dist=d;nearest=i}});
- entry.lightIndex=nearest;rgbAssignments[nearest].push(entry);rgbEntries.push(entry);
-}
-function syncRgbVisibility(){
- for(let i=0;i<rgbLights.length;i++){
-  const entries=rgbAssignments[i],on=entries.filter(entry=>entry.enabled&&isInVisibleScene(entry.strip)).length;
-  rgbLights[i].intensity=entries.length?rgbBasePowers[i]*on/entries.length:0;
- }
-}
-function setRgbVisible(index,visible){const entry=rgbEntries[index];entry.enabled=visible;entry.strip.visible=visible;const input=document.getElementById('rgb-visible-'+index);if(input)input.checked=visible;syncRgbVisibility()}
-document.getElementById('rgb-list').innerHTML=rgbEntries.map((entry,index)=>'<label><input id="rgb-visible-'+index+'" data-rgb-index="'+index+'" type="checkbox" checked><span>'+entry.name+'</span></label>').join('');
-for(const input of document.querySelectorAll('[data-rgb-index]'))input.onchange=e=>setRgbVisible(Number(e.target.dataset.rgbIndex),e.target.checked);
-document.getElementById('rgb-show-all').onclick=()=>rgbEntries.forEach((_,i)=>setRgbVisible(i,true));
-document.getElementById('rgb-hide-all').onclick=()=>rgbEntries.forEach((_,i)=>setRgbVisible(i,false));
-syncRgbVisibility();
-
-
-document.getElementById('ceiling-light-list').innerHTML=ceilingLights.map((entry,index)=>'<label><input id="ceiling-visible-'+index+'" data-ceiling-index="'+index+'" type="checkbox" '+(entry.enabled&&!rgbOnly?'checked':'')+'><span>'+entry.name+'</span></label>').join('');
+document.getElementById('ceiling-light-list').innerHTML=ceilingLights.map((entry,index)=>'<label><input id="ceiling-visible-'+index+'" data-ceiling-index="'+index+'" type="checkbox" '+(entry.enabled?'checked':'')+'><span>'+entry.name+'</span></label>').join('');
 for(const input of document.querySelectorAll('[data-ceiling-index]'))input.onchange=e=>setCeilingLight(Number(e.target.dataset.ceilingIndex),e.target.checked);
 document.getElementById('ceiling-on-all').onclick=()=>setAllCeilingLights(true);
 document.getElementById('ceiling-off-all').onclick=()=>setAllCeilingLights(false);
 function setAllRoomLights(on){
- rgbOnly=false;for(const entry of ceilingLights)entry.enabled=on;
- rgbEntries.forEach((_,index)=>setRgbVisible(index,on));
+ for(const entry of ceilingLights)entry.enabled=on;
  applyLighting();markLightingShadowsDirty();
 }
 document.getElementById('room-lights-on').onclick=()=>setAllRoomLights(true);
@@ -1118,7 +1054,7 @@ function tryToggleCeilingAt(clientX,clientY){
  if(!hit)return false;
  let index;for(let parent=hit.object;parent;parent=parent.parent)if(Number.isInteger(parent.userData.ceilingLightIndex)){index=parent.userData.ceilingLightIndex;break}
  if(index===undefined)return false;
- setCeilingLight(index,!(ceilingLights[index].enabled&&!rgbOnly));return true;
+ setCeilingLight(index,!(ceilingLights[index].enabled));return true;
 }
 syncCeilingLights();
 
@@ -1403,6 +1339,6 @@ function updateKeyboardLook(dt){
  yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*dt*1.2;
  pitch=Math.max(-1.2,Math.min(1.2,pitch+((keys.arrowup?1:0)-(keys.arrowdown?1:0))*dt*1.2));
 }
-let last=performance.now();function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;if(!top){updateKeyboardLook(dt);let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0);if(resting&&(f||s)){moveTo(...(camera.position.x<3.01?spots.bedroom:spots.living));}const norm=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.25/norm,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.25/norm;if(allowed(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(allowed(camera.position.x,camera.position.z+dz))camera.position.z+=dz;camera.rotation.set(pitch,yaw,0)}syncRgbVisibility();drawMap();updateCompass();if(furnitureMode)updateFurnitureHover();if(toggleMode)updateToggleHover();renderer.render(scene,camera);updateMeasurement();updateFurnitureEdgeLabels();if(!window.walkthroughRendered&&(!nightView.visible||nightPhotoReady)&&(!dayView.visible||dayPhotoReady))requestAnimationFrame(window.finishLoading)}requestAnimationFrame(animate);onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.modelReady=true;
+let last=performance.now();function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);last=t;if(!top){updateKeyboardLook(dt);let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0);if(resting&&(f||s)){moveTo(...(camera.position.x<3.01?spots.bedroom:spots.living));}const norm=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.25/norm,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.25/norm;if(allowed(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(allowed(camera.position.x,camera.position.z+dz))camera.position.z+=dz;camera.rotation.set(pitch,yaw,0)}drawMap();updateCompass();if(furnitureMode)updateFurnitureHover();if(toggleMode)updateToggleHover();renderer.render(scene,camera);updateMeasurement();updateFurnitureEdgeLabels();if(!window.walkthroughRendered&&(!nightView.visible||nightPhotoReady)&&(!dayView.visible||dayPhotoReady))requestAnimationFrame(window.finishLoading)}requestAnimationFrame(animate);onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.modelReady=true;
 }catch(error){console.error(error);window.showLoadingError();}},80);
 </script></body></html>
