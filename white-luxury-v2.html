@@ -175,7 +175,7 @@ function recordCabinetBody(body,x,z,w,d,height,base,front,owner=currentFurniture
  if(!owner)return body;(owner.userData.cabinetSections??=[]).push({body,x,z,w,d,height,base,front,decor:[]});return body;
 }
 function cabinet(x,z,w,d,height=2.15,axis='x',base=.05){
- const own=!currentFurniture;if(own){const names={'2.26,2.81':'Bedroom wardrobe','2.11,3.42':'Kitchen counter','2.1,3.31':'Kitchen wall cupboard','1.82,5.22':'Fridge','0.18,2.37':'Bedroom side cabinet','1.25,2.94':'Bedroom wall cupboard','0.42,2.82':'Desk drawers'};beginFurniture(names[x+','+z]||('Storage cabinet '+(furnitureGroups.filter(g=>g.name.startsWith('Storage')).length+1)))}
+ const own=!currentFurniture;if(own){const names={'2.11,3.42':'Kitchen counter','2.1,3.31':'Kitchen wall cupboard','1.82,5.22':'Fridge','0.18,2.37':'Bedroom side cabinet','1.25,2.94':'Bedroom wall cupboard','0.42,2.82':'Desk drawers'};beginFurniture(names[x+','+z]||('Storage cabinet '+(furnitureGroups.filter(g=>g.name.startsWith('Storage')).length+1)))}
  const owner=currentFurniture,front=owner.name==='Bedroom wardrobe'||owner.name==='Bedroom desk'||owner.name==='Kitchen desk'||owner.name==='Fridge'?'-z':axis==='z'?'+x':'+z';
  const body=box(x,base+height/2,z,w,height,d,white,base<1.75);recordCabinetBody(body,x,z,w,d,height,base,front);
  const section=owner.userData.cabinetSections.at(-1),n=Math.max(1,Math.round((axis==='x'?w:d)/.43));
@@ -185,11 +185,19 @@ function cabinet(x,z,w,d,height=2.15,axis='x',base=.05){
 function builtInCabinetBox(x,y,z,w,height,d,front){const mesh=box(x,y,z,w,height,d,white,y-height/2<1.55);return recordCabinetBody(mesh,x,z,w,d,height,y-height/2,front)}
 
 // Bedroom: 180 x 200 bed, south-facing worktop, wardrobe, headboard cupboards.
-beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();cabinet(2.26,2.81,1.02,.54);beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
+beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();
+const wardrobeSpec={left:.21,right:1.38,face:2.537,wall:3.067,height:2.40};
+const wardrobeWidth=wardrobeSpec.right-wardrobeSpec.left;
+const wardrobeX=wardrobeSpec.left+wardrobeWidth/2;
+beginFurniture('Bedroom wardrobe');
+builtInCabinetBox(wardrobeX,wardrobeSpec.height/2,(wardrobeSpec.face+.003+wardrobeSpec.wall)/2,wardrobeWidth,wardrobeSpec.height,wardrobeSpec.wall-wardrobeSpec.face-.003,'-z');
+box((.003+wardrobeSpec.left)/2,1.20,(wardrobeSpec.face+2.74)/2,wardrobeSpec.left-.003,2.40,2.74-wardrobeSpec.face,white,true);
+endFurniture();
+beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
 // Living: media wall, tall entrance storage, shallow display cupboards, sofa.
 beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.16;
-const mediaWall={startZ:1.08,endZ:5.19,height:2.40,towerWidth:1.20};
-const mediaCenterZ=(mediaWall.startZ+mediaWall.endZ)/2;
+const mediaWall={startZ:1.08,endZ:5.59,height:2.40,towerWidth:1.20,entranceExtension:.40};
+const mediaCenterZ=(mediaWall.startZ+mediaWall.endZ-mediaWall.entranceExtension)/2;
 const tallBay={depth:.345,backX:5.505};
 const cabinetFront=tallBay.backX-tallBay.depth;
 const cabinetFaceOffset=.005,screenDepth=.04;
@@ -198,7 +206,7 @@ const screenAspectDiagonal=Math.hypot(16,9);
 const screen={x:cabinetFront-cabinetFaceOffset+screenDepth/2,width:screenDiagonal*16/screenAspectDiagonal,height:screenDiagonal*9/screenAspectDiagonal};
 const screenGap=.10;
 const recessWidth=screen.width+2*screenGap;
-const mediaEndFiller=(mediaWall.endZ-mediaWall.startZ-2*mediaWall.towerWidth-recessWidth)/2;
+const mediaEndFiller=(mediaWall.endZ-mediaWall.startZ-mediaWall.entranceExtension-2*mediaWall.towerWidth-recessWidth)/2;
 const recessHeight=screen.height+2*screenGap;
 const screenCenterY=1.1485;
 const recessBottom=screenCenterY-recessHeight/2;
@@ -656,11 +664,13 @@ wallMirror('Bedroom · window left',.375,1.2,.003,.35,2.4,0);
 wallMirror('Bedroom · window right',2.68,1.2,.003,.66,2.4,0);
 wallMirror('Bedroom · window sill wall',1.45,.125,.003,1.80,.25,0);
 wallMirror('Bedroom · above window',1.45,2.225,.003,1.80,.35,0);
-wallMirror('Bedroom · desk wall',1.557,1.2,3.067,2.686,2.4,Math.PI);
+wallMirror('Bedroom · desk wall',(wardrobeSpec.right+2.90)/2,1.2,wardrobeSpec.wall,2.90-wardrobeSpec.right,2.4,Math.PI);
 wallMirror('Bedroom · below AC',2.957,1.2,.515,1.03,2.4,-Math.PI/2);
 currentFurniture=furnitureGroups.find(g=>g.name==='Bedroom wardrobe');
-for(const [name,x] of [['Wardrobe · left door',2.005],['Wardrobe · right door',2.515]])
- wallMirror(name,x,1.125,2.537,.51,2.15,Math.PI);
+for(const [side,name] of [[-1,'Wardrobe · left door'],[1,'Wardrobe · right door']])
+ wallMirror(name,wardrobeX+side*wardrobeWidth/4,1.20,wardrobeSpec.face,wardrobeWidth/2,2.40,Math.PI);
+wallMirror('Bedroom · wardrobe west filler',(.003+wardrobeSpec.left)/2,1.20,wardrobeSpec.face,wardrobeSpec.left-.003,2.40,Math.PI);
+wallMirror('Bedroom · wardrobe side return',wardrobeSpec.right,1.20,(wardrobeSpec.face+wardrobeSpec.wall)/2,wardrobeSpec.wall-wardrobeSpec.face,2.40,Math.PI/2);
 endFurniture();
 document.getElementById('mirrors-toggle').onclick=e=>{
  mirrorsEnabled=!mirrorsEnabled;
@@ -680,16 +690,16 @@ const livingBuiltIn=beginFurniture('Living room built-in storage');endFurniture(
 function buildLivingBuiltIn(){
  currentFurniture=livingBuiltIn;
  const front=livingCabinetSpec.frontX, depth=livingCabinetSpec.maxDepth;
- function module(z,width,base,height,d=depth,faceX=front,folding=false){
+ function module(z,width,base,height,d=depth,faceX=front,foldsPerDoor=0){
   const x=faceX+d/2;
   builtInCabinetBox(x,base+height/2,z,d,height,width,'-x');
   const section=livingBuiltIn.userData.cabinetSections.at(-1);
-  section.folding=folding;
-  const count=folding?4:1;
+  section.foldsPerDoor=foldsPerDoor;
+  const count=foldsPerDoor?2*foldsPerDoor:1;
   for(let i=0;i<count;i++){
    const panelZ=z+width*((i+.5)/count-.5);
    const panelWidth=width/count-.008;
-   if(folding){
+   if(foldsPerDoor){
     const face=box(faceX-cabinetFaceOffset+.009,base+height/2,panelZ,.018,height-.012,panelWidth,white);
     section.decor.push(face);
     continue;
@@ -703,11 +713,12 @@ function buildLivingBuiltIn(){
  const mediaDepth=livingCabinetSpec.mediaDepth;
  const bayFront=front;
  for(const side of [-1,1]){
-  const z=mediaCenterZ+side*(recessWidth+mediaWall.towerWidth)/2;
-  const fillerZ=z+side*(mediaWall.towerWidth+mediaEndFiller)/2;
+  const width=mediaWall.towerWidth+(side===1?mediaWall.entranceExtension:0);
+  const z=mediaCenterZ+side*(recessWidth+width)/2;
+  const fillerZ=z+side*(width+mediaEndFiller)/2;
   box(front+.014,mediaWall.height/2,fillerZ,.028,mediaWall.height,mediaEndFiller,white);
-  module(z,mediaWall.towerWidth,recessTop,topHeight,tallBay.depth,bayFront);
-  module(z,mediaWall.towerWidth,0,recessTop,tallBay.depth,bayFront,true);
+  module(z,width,recessTop,topHeight,tallBay.depth,bayFront);
+  module(z,width,0,recessTop,tallBay.depth,bayFront,side===1?3:2);
  }
  module(mediaCenterZ,recessWidth,recessTop,topHeight,mediaDepth);
  module(mediaCenterZ,recessWidth,.065,recessBottom-.065,mediaDepth);
@@ -971,7 +982,7 @@ const fridgeAssembly=furnitureGroups.find(g=>g.name==='Fridge');
 const television=furnitureGroups.find(group=>group.name==='TV');
 for(const child of [...television.children])if(child!==tvDisplay){if(child.userData.mirrorBacking)scene.attach(child);else child.removeFromParent()}
 function moveAssemblyX(group,delta){group.position.x+=delta;for(const blocker of blockers)if(blocker.owner===group)blocker.x+=delta}
-const surveyFurnitureOffsets={'Bedroom wardrobe':-1.44,'Bedroom desk':1.25,'Bedroom computer':1.25,'Bedroom chair':1.25,'Kitchen counter':.20,'Kitchen wall cupboard':.20,'Fridge':.20,'Kitchen desk':.20,'Kitchen chair':.20,'Shower':.20,'LG FV1409H4W washer/dryer':.22};
+const surveyFurnitureOffsets={'Bedroom desk':1.25,'Bedroom computer':1.25,'Bedroom chair':1.25,'Kitchen counter':.20,'Kitchen wall cupboard':.20,'Fridge':.20,'Kitchen desk':.20,'Kitchen chair':.20,'Shower':.20,'LG FV1409H4W washer/dryer':.22};
 for(const group of furnitureGroups)if(group.name in surveyFurnitureOffsets)moveAssemblyX(group,surveyFurnitureOffsets[group.name]);
 if(fridgeAssembly){scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(fridgeAssembly),height=bounds.max.y-bounds.min.y;fridgeAssembly.scale.y=1.4/height;fridgeAssembly.position.y=-bounds.min.y*fridgeAssembly.scale.y;}
 function setFurnitureVisible(group,visible){
@@ -1153,7 +1164,7 @@ for(const group of furnitureGroups){
  const sections=group.userData.cabinetSections;if(!sections?.length)continue;
  group.userData.cabinetOpen=false;group.userData.dynamicCabinetMirrors=[];group.userData.closedCabinetDecor=[];
  if(group===livingBuiltIn)group.traverse(mesh=>{if(mesh.isMesh&&mesh.material===gold&&(Math.abs(mesh.position.x-4.920)<.003||Math.abs(mesh.position.z-5.229)<.003))group.userData.closedCabinetDecor.push(mesh)});
- const fronts=livingMirrors.filter(panel=>owningFurniture(panel)===group&&(group.name==='Bedroom wardrobe'||group===livingBuiltIn&&(livingBuiltIn.userData.cabinetSections.some(section=>Math.abs(panel.position.x-(section.x-section.w/2-.005))<.001&&Math.abs(panel.position.z-section.z)<.001))));
+ const fronts=livingMirrors.filter(panel=>owningFurniture(panel)===group&&(group.name==='Bedroom wardrobe'&&panel.name.startsWith('Wardrobe ·')||group===livingBuiltIn&&(livingBuiltIn.userData.cabinetSections.some(section=>Math.abs(panel.position.x-(section.x-section.w/2-.005))<.001&&Math.abs(panel.position.z-section.z)<.001))));
  for(const panel of fronts){const entry=mirrorEntries.find(e=>e.parts.includes(panel));if(!entry)continue;for(const part of [panel,...(panel.userData.frameParts||[])])part.userData.closedCabinetOwner=group}
  for(const section of sections){
   section.frontExtras=[];
@@ -1169,19 +1180,21 @@ function makeCabinetInterior(group,section){
  const shelfCount=group===livingBuiltIn&&H>1.5?0:H>1.5?3:1;
  for(let i=1;i<=shelfCount;i++)caseBox(root,0,H*i/(shelfCount+1),-.005,W-2*t,.014,D-.035);
  section.root=root;section.doors=[];
- if(section.folding){
-  // Two bi-fold doors make four equal panels across the opening.
-  const span=(W-2*t)/4;
+ if(section.foldsPerDoor){
+  const span=(W-2*t)/(2*section.foldsPerDoor);
   for(const sign of [1,-1]){
-   const outerHinge=new THREE.Group(),foldHinge=new THREE.Group();
-   outerHinge.position.set(-sign*(W/2-t),0,D/2+.003);
-   foldHinge.position.x=sign*span;
-   root.add(outerHinge);outerHinge.add(foldHinge);
-   for(const [hinge,angle] of [[outerHinge,sign*Math.PI*.46],[foldHinge,-sign*Math.PI*.92]]){
+   const angle=sign*Math.PI*.46;
+   let parent=root;
+   for(let i=0;i<section.foldsPerDoor;i++){
+    const hinge=new THREE.Group();
+    if(i===0)hinge.position.set(-sign*(W/2-t),0,D/2+.003);
+    else hinge.position.x=sign*span;
+    parent.add(hinge);
     const centre=sign*span/2,width=span-.005,height=H-.006;
     const leaf=caseBox(hinge,centre,H/2,0,width,height,.018,white);
     leaf.name='Inward-folding cabinet panel';
-    section.doors.push({hinge,centre,width,height,leaf,angle});
+    section.doors.push({hinge,centre,width,height,leaf,angle:i===0?angle:2*angle*(i%2===0?1:-1)});
+    parent=hinge;
    }
   }
   root.visible=false;
@@ -1198,7 +1211,7 @@ function makeCabinetInterior(group,section){
  root.visible=false;scene.updateMatrixWorld(true);
 }
 function makeOpenDoorMirror(group,section,door){
- if(section.folding)return;
+ if(section.foldsPerDoor)return;
  let entry;
  if(group===livingBuiltIn)entry=mirrorEntries.find(e=>e.name==='living room cabinet mirror');
  else if(group.name==='Bedroom wardrobe'){
@@ -1234,7 +1247,7 @@ function toggleCabinet(group){
   if(opening){
    scene.updateMatrixWorld(true);
    for(const door of section.doors)makeOpenDoorMirror(group,section,door);
-   for(const door of section.doors)door.hinge.rotation.y=door.angle??(door.left?-1:1)*Math.PI/2;
+   for(const door of section.doors)door.hinge.rotation.y=door.angle??(door.left?-1:1)*Math.PI*(group.name==='Bedroom wardrobe'?55/180:.5);
   }
  }
  for(const part of group.userData.closedCabinetDecor||[])part.visible=!opening;
