@@ -717,7 +717,7 @@ function buildLivingBuiltIn(){
  const returnEnd=entryStorage.startX+returnWidth;
  const returnX=entryStorage.startX+returnWidth/2;
  const doorWidth=Math.min(returnWidth,front-cabinetFaceOffset-entryStorage.startX);
- const doorMid=(entryStorage.startX+front)/2;
+ const doorMid=entryStorage.startX+doorWidth/2;
  const returnZ=entryStorageFront+entryStorage.depth/2;
  for(const [base,height] of [[.065,recessTop-.065],[recessTop,topHeight]]){
   const y=base+height/2;
