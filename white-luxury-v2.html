@@ -186,16 +186,35 @@ function cabinet(x,z,w,d,height=2.15,axis='x',base=.05){
 }
 function builtInCabinetBox(x,y,z,w,height,d,front){const mesh=box(x,y,z,w,height,d,white,y-height/2<1.55);return recordCabinetBody(mesh,x,z,w,d,height,y-height/2,front)}
 
-// Bedroom: 180 x 200 bed, south-facing worktop, wardrobe, headboard cupboards.
+// Bedroom: desk by the stepped wall, full-height wardrobe beside the glass track.
 beginFurniture('Bed');box(1.18,.20,1.03,1.8,.20,2,white,true);for(const x of [.40,1.96])for(const z of [.17,1.89])box(x,.05,z,.04,.10,.04,dark);box(1.18,.36,1.03,1.79,.12,1.98,cloth);box(1.18,.435,1.36,1.8,.04,1.1,mat('#d3cbbf',1));for(const z of [.6,1.44]){const pillow=box(.55,.48,z,.7,.12,.4,white);pillow.rotation.y=Math.PI/2;}box(.17,.30,1.26,.16,.60,1.62,white);endFurniture();
-const wardrobeSpec={left:.21,right:1.38,face:2.537,wall:3.067,height:2.40};
-const wardrobeWidth=wardrobeSpec.right-wardrobeSpec.left;
+const bedroomDesk={left:.220,width:1.45,depth:.55,back:3.065};
+const deskCenterX=bedroomDesk.left+bedroomDesk.width/2;
+const workstationX=deskCenterX+.07;
+const wardrobeWidth=1.17;
+const wardrobeLeft=bedroomDesk.left+bedroomDesk.width+.055;
+const wardrobeSpec={left:wardrobeLeft,right:wardrobeLeft+wardrobeWidth,face:2.537,wall:3.067,height:2.40};
 const wardrobeX=wardrobeSpec.left+wardrobeWidth/2;
+const wardrobeEnd=partition.x-.055-.005; // Leave 5 mm beside the glass track.
+const wardrobeBodyZ=(wardrobeSpec.face+.003+wardrobeSpec.wall)/2;
+const wardrobeDepth=wardrobeSpec.wall-wardrobeSpec.face-.003;
+const wardrobeFillerX=(wardrobeSpec.right+wardrobeEnd)/2;
+const wardrobeFillerWidth=wardrobeEnd-wardrobeSpec.right;
 beginFurniture('Bedroom wardrobe');
-builtInCabinetBox(wardrobeX,wardrobeSpec.height/2,(wardrobeSpec.face+.003+wardrobeSpec.wall)/2,wardrobeWidth,wardrobeSpec.height,wardrobeSpec.wall-wardrobeSpec.face-.003,'-z');
-box((.003+wardrobeSpec.left)/2,1.20,(wardrobeSpec.face+2.74)/2,wardrobeSpec.left-.003,2.40,2.74-wardrobeSpec.face,white,true);
+builtInCabinetBox(wardrobeX,wardrobeSpec.height/2,wardrobeBodyZ,wardrobeWidth,wardrobeSpec.height,wardrobeDepth,'-z');
+box(wardrobeFillerX,wardrobeSpec.height/2,wardrobeBodyZ,wardrobeFillerWidth,wardrobeSpec.height,wardrobeDepth,white,true);
 endFurniture();
-beginFurniture('Bedroom desk');box(.91,.77,2.8,1.45,.07,.55,stone,true);cabinet(.42,2.82,.45,.5,.65);endFurniture();beginFurniture('Bedroom computer');box(.98,1.12,3.035,.55,.36,.035,dark);box(.98,.93,2.95,.035,.2,.04,gold);endFurniture();beginFurniture('Bedroom chair');box(.98,.48,2.38,.44,.08,.42,cloth);box(.98,.73,2.2,.44,.46,.07,cloth);box(.98,.24,2.38,.06,.44,.06,gold);endFurniture();cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
+beginFurniture('Bedroom desk');
+box(deskCenterX,.77,bedroomDesk.back-bedroomDesk.depth/2,bedroomDesk.width,.07,bedroomDesk.depth,stone,true);
+cabinet(bedroomDesk.left+.235,bedroomDesk.back-.257,.45,.5,.65);
+endFurniture();
+beginFurniture('Bedroom computer');
+box(workstationX,1.12,3.035,.55,.36,.035,dark);box(workstationX,.93,2.95,.035,.2,.04,gold);
+endFurniture();
+beginFurniture('Bedroom chair');
+box(workstationX,.48,2.38,.44,.08,.42,cloth);box(workstationX,.73,2.2,.44,.46,.07,cloth);box(workstationX,.24,2.38,.06,.44,.06,gold);
+endFurniture();
+cabinet(1.25,2.94,1.1,.22,.45,'x',1.85);
 // Living: media wall, tall entrance storage, shallow display cupboards, sofa.
 beginFurniture('TV wall panel');box(2.89,1.24,2.66,.035,1.38,1.25,stone);endFurniture();const seatedEyeHeight=1.16;
 const mediaWall={startZ:1.08,endZ:5.59,height:2.40,towerWidth:1.20,entranceExtension:.40};
@@ -696,20 +715,22 @@ wallMirror('Living · above balcony door',4.27,2.225,1.083,1.60,.35,0);
 wallMirror('Living · beside front door',4.70,1.2,5.587,1.66,2.4,Math.PI);
 wallMirror('Living · above front door',3.44,2.30,5.587,.86,.20,Math.PI);
 
-wallMirror('Bedroom · west wall',.003,1.2,1.58,2.28,2.4,Math.PI/2);
+wallMirror('Bedroom · west wall',.003,1.2,(.44+2.737)/2,2.737-.44,2.4,Math.PI/2);
 wallMirror('Bedroom · west window return',.203,1.2,.22,.44,2.4,Math.PI/2);
-wallMirror('Bedroom · west desk return',.213,1.2,2.93,.38,2.4,Math.PI/2);
+wallMirror('Bedroom · desk corner',(.003+.213)/2,1.2,2.737,.210,2.4,Math.PI);
+wallMirror('Bedroom · west desk return',.213,1.2,(2.737+wardrobeSpec.wall)/2,wardrobeSpec.wall-2.737,2.4,Math.PI/2);
 wallMirror('Bedroom · window left',.375,1.2,.003,.35,2.4,0);
 wallMirror('Bedroom · window right',2.68,1.2,.003,.66,2.4,0);
 wallMirror('Bedroom · window sill wall',1.45,.125,.003,1.80,.25,0);
 wallMirror('Bedroom · above window',1.45,2.225,.003,1.80,.35,0);
-wallMirror('Bedroom · desk wall',(wardrobeSpec.right+2.90)/2,1.2,wardrobeSpec.wall,2.90-wardrobeSpec.right,2.4,Math.PI);
+const wardrobeReturnX=wardrobeSpec.left-.003;
+wallMirror('Bedroom · desk wall',(.213+wardrobeReturnX)/2,1.2,wardrobeSpec.wall,wardrobeReturnX-.213,2.4,Math.PI);
 wallMirror('Bedroom · below AC',2.957,1.2,.515,1.03,2.4,-Math.PI/2);
 currentFurniture=furnitureGroups.find(g=>g.name==='Bedroom wardrobe');
 for(const [side,name] of [[-1,'Wardrobe · left door'],[1,'Wardrobe · right door']])
  wallMirror(name,wardrobeX+side*wardrobeWidth/4,1.20,wardrobeSpec.face,wardrobeWidth/2,2.40,Math.PI);
-wallMirror('Bedroom · wardrobe west filler',(.003+wardrobeSpec.left)/2,1.20,wardrobeSpec.face,wardrobeSpec.left-.003,2.40,Math.PI);
-wallMirror('Bedroom · wardrobe side return',wardrobeSpec.right,1.20,(wardrobeSpec.face+wardrobeSpec.wall)/2,wardrobeSpec.wall-wardrobeSpec.face,2.40,Math.PI/2);
+wallMirror('Bedroom · wardrobe east filler',wardrobeFillerX,1.20,wardrobeSpec.face,wardrobeFillerWidth,2.40,Math.PI);
+wallMirror('Bedroom · wardrobe side return',wardrobeReturnX,1.20,(wardrobeSpec.face+wardrobeSpec.wall)/2,wardrobeSpec.wall-wardrobeSpec.face,2.40,-Math.PI/2);
 endFurniture();
 document.getElementById('mirrors-toggle').onclick=e=>{
  mirrorsEnabled=!mirrorsEnabled;
@@ -1022,7 +1043,7 @@ const fridgeAssembly=furnitureGroups.find(g=>g.name==='Fridge');
 const television=furnitureGroups.find(group=>group.name==='TV');
 for(const child of [...television.children])if(child!==tvDisplay){if(child.userData.mirrorBacking)scene.attach(child);else child.removeFromParent()}
 function moveAssemblyX(group,delta){group.position.x+=delta;for(const blocker of blockers)if(blocker.owner===group)blocker.x+=delta}
-const surveyFurnitureOffsets={'Bedroom desk':1.25,'Bedroom computer':1.25,'Bedroom chair':1.25,'Kitchen counter':.20,'Kitchen wall cupboard':.20,'Fridge':.20,'Kitchen desk':.20,'Kitchen chair':.20,'Shower':.20,'LG FV1409H4W washer/dryer':.22};
+const surveyFurnitureOffsets={'Kitchen counter':.20,'Kitchen wall cupboard':.20,'Fridge':.20,'Kitchen desk':.20,'Kitchen chair':.20,'Shower':.20,'LG FV1409H4W washer/dryer':.22};
 for(const group of furnitureGroups)if(group.name in surveyFurnitureOffsets)moveAssemblyX(group,surveyFurnitureOffsets[group.name]);
 if(fridgeAssembly){scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(fridgeAssembly),height=bounds.max.y-bounds.min.y;fridgeAssembly.scale.y=1.4/height;fridgeAssembly.position.y=-bounds.min.y*fridgeAssembly.scale.y;}
 function setFurnitureVisible(group,visible){
